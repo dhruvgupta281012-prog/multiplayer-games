@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PlayTogether | Multiplayer Games</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -23,6 +23,7 @@ nav a:hover{color:#ed1c24}
 .btn{display:inline-block;padding:14px 24px;background:#ed1c24;color:white;border:1px solid #ed1c24;border-radius:5px;font-weight:bold;cursor:pointer;text-decoration:none;margin-top:22px}
 .btn:hover{background:#c9141b}
 .btn-outline{background:transparent;border-color:#555;margin-left:10px}
+button:disabled{opacity:.5;cursor:not-allowed}
 section{padding:70px 7%}
 .section-title{font-size:32px;margin-bottom:12px}
 .section-subtitle{color:#888;margin-bottom:30px}
@@ -43,7 +44,9 @@ section{padding:70px 7%}
 .field:focus{border-color:#ed1c24}
 .room-box button{width:100%;margin-top:15px}
 .note{font-size:12px;color:#888;margin-top:15px}
-#message{margin-top:20px;padding:12px;border-radius:5px;background:#191919;color:#ddd;display:none}
+#message{margin-top:20px;padding:16px;border-radius:5px;background:#191919;color:#ddd;display:none;line-height:1.7;overflow-wrap:anywhere}
+#message a{color:#ed1c24}
+#message .room-code{font-size:25px;font-weight:bold;letter-spacing:5px;color:#ed1c24}
 .about{text-align:center}
 .about p{color:#999;max-width:550px;margin:15px auto;line-height:1.8}
 footer{padding:25px;text-align:center;border-top:1px solid #252525;color:#777;font-size:13px}
@@ -100,20 +103,20 @@ section{padding:50px 6%}
 <h3>Create Room</h3>
 <p>Enter your username and create a private multiplayer room.</p>
 <input class="field" id="createName" placeholder="Enter your username" maxlength="20">
-<button class="btn" onclick="createRoom()">CREATE ROOM</button>
+<button class="btn" id="createButton" onclick="createRoom()">CREATE ROOM</button>
 </div>
 
 <div class="room-box">
 <h3>Join Room</h3>
 <p>Enter your username and the room code shared by your friend.</p>
 <input class="field" id="joinName" placeholder="Enter your username" maxlength="20">
-<input class="field" id="roomCode" placeholder="Enter room code" maxlength="10">
-<button class="btn" onclick="joinRoom()">JOIN ROOM</button>
+<input class="field" id="roomCode" placeholder="Enter room code" maxlength="6">
+<button class="btn" id="joinButton" onclick="joinRoom()">JOIN ROOM</button>
 </div>
 </div>
 
-<div id="message"></div>
-<p class="note">Room system will become active after database setup.</p>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="note">Rooms support up to 4 players. Games are being developed separately.</p>
 </section>
 
 <section class="about" id="about">
@@ -147,51 +150,251 @@ const games = [
 ["Car Race","2–4 Players","🏎️"]
 ];
 
-const grid=document.getElementById("gamesGrid");
+const grid = document.getElementById("gamesGrid");
 
 games.forEach((game,index)=>{
-const card=document.createElement("div");
-card.className="game-card";
-card.innerHTML=`
-<div class="game-art">${game[2]}</div>
-<div class="game-info">
-<h3>${index+1}. ${game[0]}</h3>
-<p>${game[1]}</p>
-<span class="game-status">COMING SOON</span>
-</div>`;
-grid.appendChild(card);
+    const card = document.createElement("div");
+    card.className = "game-card";
+    card.innerHTML = `
+    <div class="game-art">${game[2]}</div>
+    <div class="game-info">
+        <h3>${index+1}. ${game[0]}</h3>
+        <p>${game[1]}</p>
+        <span class="game-status">COMING SOON</span>
+    </div>`;
+    grid.appendChild(card);
 });
 
 function showMessage(text){
-const box=document.getElementById("message");
-box.style.display="block";
-box.textContent=text;
+    const box = document.getElementById("message");
+    box.style.display = "block";
+    box.textContent = text;
 }
 
-function createRoom(){
-const name=document.getElementById("createName").value.trim();
+function showRoomResult(title, roomCode, username){
+    const box = document.getElementById("message");
+    const inviteURL = new URL(window.location.href);
+    inviteURL.searchParams.set("room", roomCode);
 
-if(!name){
-showMessage("Please enter your username.");
-return;
+    box.style.display = "block";
+    box.replaceChildren();
+
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+
+    const codeLabel = document.createElement("p");
+    codeLabel.textContent = "ROOM CODE";
+
+    const code = document.createElement("div");
+    code.className = "room-code";
+    code.textContent = roomCode;
+
+    const player = document.createElement("p");
+    player.textContent = "Player: " + username;
+
+    const inviteLabel = document.createElement("p");
+    inviteLabel.textContent = "Share this invite link with your friend:";
+
+    const link = document.createElement("a");
+    link.href = inviteURL.toString();
+    link.textContent = inviteURL.toString();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    box.append(heading, codeLabel, code, player, inviteLabel, link);
 }
 
-showMessage("Database room setup is pending. We will activate Create Room in the next step.");
+function setLoading(buttonId, loading, originalText){
+    const button = document.getElementById(buttonId);
+    button.disabled = loading;
+    button.textContent = loading ? "PLEASE WAIT..." : originalText;
 }
 
-function joinRoom(){
-const name=document.getElementById("joinName").value.trim();
-const code=document.getElementById("roomCode").value.trim();
+function generateRoomCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const randomValues = new Uint32Array(6);
+    crypto.getRandomValues(randomValues);
 
-if(!name || !code){
-showMessage("Please enter your username and room code.");
-return;
+    return Array.from(randomValues, value =>
+        chars[value % chars.length]
+    ).join("");
 }
 
-showMessage("Database room setup is pending. We will activate Join Room in the next step.");
+async function createRoom(){
+    const name = document.getElementById("createName").value.trim();
+
+    if(!name){
+        showMessage("Please enter your username.");
+        return;
+    }
+
+    setLoading("createButton", true, "CREATE ROOM");
+
+    try{
+        let room = null;
+        let lastError = null;
+
+        // Retry if a randomly generated room code already exists.
+        for(let attempt = 0; attempt < 5; attempt++){
+            const roomCode = generateRoomCode();
+
+            const result = await supabaseClient
+                .from("rooms")
+                .insert({
+                    room_code: roomCode,
+                    host_name: name,
+                    status: "waiting",
+                    max_players: 4
+                })
+                .select("id, room_code, host_name, status, max_players")
+                .single();
+
+            if(!result.error){
+                room = result.data;
+                break;
+            }
+
+            lastError = result.error;
+
+            if(result.error.code !== "23505"){
+                throw result.error;
+            }
+        }
+
+        if(!room){
+            throw lastError || new Error("Could not create a room.");
+        }
+
+        const playerResult = await supabaseClient
+            .from("room_players")
+            .insert({
+                room_id: room.id,
+                username: name
+            });
+
+        if(playerResult.error){
+            showRoomResult(
+                "Room created, but joining as host failed. Share this code or try joining it yourself.",
+                room.room_code,
+                name
+            );
+            throw playerResult.error;
+        }
+
+        showRoomResult(
+            "ROOM CREATED SUCCESSFULLY!",
+            room.room_code,
+            name
+        );
+
+    }catch(error){
+        console.error("Create room error:", error);
+        showMessage("Create Room Error: " + (error.message || "Something went wrong."));
+    }finally{
+        setLoading("createButton", false, "CREATE ROOM");
+    }
 }
 
-console.log("Supabase client initialized.");
+async function joinRoom(){
+    const name = document.getElementById("joinName").value.trim();
+    const code = document.getElementById("roomCode").value.trim().toUpperCase();
+
+    if(!name || !code){
+        showMessage("Please enter your username and room code.");
+        return;
+    }
+
+    if(!/^[A-Z0-9]{6}$/.test(code)){
+        showMessage("Room code must contain exactly 6 letters or numbers.");
+        return;
+    }
+
+    setLoading("joinButton", true, "JOIN ROOM");
+
+    try{
+        const roomResult = await supabaseClient
+            .from("rooms")
+            .select("id, room_code, host_name, status, max_players")
+            .eq("room_code", code)
+            .maybeSingle();
+
+        if(roomResult.error){
+            throw roomResult.error;
+        }
+
+        const room = roomResult.data;
+
+        if(!room){
+            showMessage("Room not found. Check the room code.");
+            return;
+        }
+
+        if(room.status !== "waiting"){
+            showMessage("This room is not accepting new players.");
+            return;
+        }
+
+        const playersResult = await supabaseClient
+            .from("room_players")
+            .select("id, username")
+            .eq("room_id", room.id);
+
+        if(playersResult.error){
+            throw playersResult.error;
+        }
+
+        const players = playersResult.data || [];
+
+        if(players.length >= room.max_players){
+            showMessage("This room is full.");
+            return;
+        }
+
+        const alreadyJoined = players.some(
+            player => player.username.toLowerCase() === name.toLowerCase()
+        );
+
+        if(alreadyJoined){
+            showMessage("This username is already in the room. Try another username.");
+            return;
+        }
+
+        const joinResult = await supabaseClient
+            .from("room_players")
+            .insert({
+                room_id: room.id,
+                username: name
+            });
+
+        if(joinResult.error){
+            throw joinResult.error;
+        }
+
+        showRoomResult(
+            "YOU JOINED THE ROOM SUCCESSFULLY!",
+            room.room_code,
+            name
+        );
+
+    }catch(error){
+        console.error("Join room error:", error);
+        showMessage("Join Room Error: " + (error.message || "Something went wrong."));
+    }finally{
+        setLoading("joinButton", false, "JOIN ROOM");
+    }
+}
+
+// Automatically fill the room code from an invite link.
+const invitedRoom = new URLSearchParams(window.location.search).get("room");
+
+if(invitedRoom){
+    document.getElementById("roomCode").value =
+        invitedRoom.toUpperCase();
+
+    document.getElementById("rooms").scrollIntoView();
+}
+
+console.log("PlayTogether connected to Supabase.");
 </script>
 
 </body>
