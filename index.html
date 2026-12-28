@@ -6,6 +6,7 @@
 <title>PlayTogether | Multiplayer Games</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -194,14 +195,14 @@ header{background:#0b1120eF;border-bottom:1px solid #26324c;box-shadow:0 8px 28p
 .game-status{color:#d9e5ff}.cell{background:#17243a;border:2px solid #34496d;color:#ffd43b}.cell.x{color:#ff5868}.cell.o{color:#42a5ff}
 .connect-board{background:#174b85;border-color:#42a5ff}.connect-disc{background:#0b1425;border-color:#42648f}.connect-disc.red{background:#ff4d5e;border-color:#ff9aa4}.connect-disc.yellow{background:#ffd43b;border-color:#fff0a3}
 footer{color:#7f91b2;border-top:1px solid #1d2a43}
-.akinator-card{background:linear-gradient(145deg,#182641,#121b30);border:1px solid #3c4f78;border-radius:18px;padding:22px;box-shadow:0 12px 28px #0005}
-.akinator-role{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.akinator-role .field{margin:0}.akinator-role select{width:100%;padding:12px;border-radius:10px;border:1px solid #344565;background:#0b1324;color:#f4f7ff}
+.guess_who-card{background:linear-gradient(145deg,#182641,#121b30);border:1px solid #3c4f78;border-radius:18px;padding:22px;box-shadow:0 12px 28px #0005}
+.guess_who-role{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.guess_who-role .field{margin:0}.guess_who-role select{width:100%;padding:12px;border-radius:10px;border:1px solid #344565;background:#0b1324;color:#f4f7ff}
 .aki-input{width:100%;padding:14px;border-radius:11px;border:2px solid #344565;margin:10px 0}.aki-actions{display:flex;gap:9px;flex-wrap:wrap}.aki-actions button{flex:1;min-width:120px}.aki-answer{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.aki-answer button{flex:1;min-width:85px}
 .aki-history{max-height:220px;overflow:auto;background:#0c1629;border:1px solid #293957;border-radius:12px;padding:12px;margin:15px 0}.aki-history-item{padding:10px;border-bottom:1px solid #263652;font-size:13px}.aki-history-item:last-child{border:0}.aki-pill{display:inline-block;border-radius:99px;padding:6px 11px;background:#253b60;color:#8bc7ff;font-size:11px;font-weight:800;margin-bottom:10px}.aki-secret{background:#3b3018;border:1px dashed #b28b2a;padding:12px;border-radius:10px;color:#ffe17a;font-size:13px}
 /* Bingo board */
 .bingo-wrap{max-width:560px;margin:18px auto}.bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}.bingo-cell{aspect-ratio:1;border:1px solid #3a5278;border-radius:10px;background:#172640;color:#f4f7ff;font-weight:900;font-size:clamp(13px,3vw,20px)}.bingo-cell.marked{background:linear-gradient(145deg,#1d9b70,#38d996);border-color:#72f0bc;color:#062b20;box-shadow:0 0 15px #38d99644}.bingo-cell.free{background:#453817;border-color:#a98a2e;color:#ffe17a}.bingo-head{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.bingo-head span{text-align:center;padding:9px 0;border-radius:8px;background:#1c3c63;color:#8bc7ff;font-weight:1000;font-size:18px}.bingo-number{font-size:34px;font-weight:1000;color:#ffd43b;text-align:center;padding:15px;background:#302817;border:1px solid #80651c;border-radius:12px}.bingo-player{padding:10px;border:1px solid #2c3e5c;border-radius:10px;margin:8px 0;background:#101a2d}.bingo-player strong{color:#8bc7ff}
 .about-card{max-width:760px;margin:22px auto;padding:30px;background:linear-gradient(145deg,#17243d,#10182a);border:1px solid #314766;border-radius:18px;box-shadow:0 14px 35px #0005}.about-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#ffd43b,#ff8a3d);color:#201708;margin-bottom:18px}.about-card h2{font-size:28px;margin-bottom:12px}.about-card p{color:#afbdd7;line-height:1.7;margin:10px 0}.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.about-tags span{padding:7px 11px;border-radius:30px;background:#1e3554;color:#9dd0ff;font-size:12px;font-weight:800}
-@media(max-width:600px){.akinator-role{grid-template-columns:1fr}.aki-actions{flex-direction:column}.bingo-grid,.bingo-head{gap:4px}.bingo-cell{border-radius:6px}}
+@media(max-width:600px){.guess_who-role{grid-template-columns:1fr}.aki-actions{flex-direction:column}.bingo-grid,.bingo-head{gap:4px}.bingo-cell{border-radius:6px}}
 
 
 .extra-game{max-width:620px;margin:16px auto;padding:16px;border:1px solid #344968;border-radius:16px;background:#101c30}
@@ -215,6 +216,34 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
 .dot{height:16px;border-radius:50%;background:#ffd43b;align-self:center;justify-self:center;width:16px}
 .edge{min-height:30px;border:0;border-radius:5px;background:#293b55}.edge.on{background:#ffd43b}.edge.v{min-height:54px}.box-cell{display:flex;align-items:center;justify-content:center;background:#14243a;color:#fff;font-weight:900;border-radius:4px}
 @media(max-width:520px){.extra-grid{gap:6px}.extra-btn{padding:10px 4px;font-size:13px}.dots-grid{gap:2px}.dot{width:12px;height:12px}}
+
+
+/* MOBILE-FIRST POLISH */
+html{ -webkit-text-size-adjust:100%; }
+body{overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.screen{width:100%;padding-left:clamp(12px,3vw,24px);padding-right:clamp(12px,3vw,24px)}
+.game-option{min-height:66px;line-height:1.35;overflow-wrap:anywhere}
+.panel{min-width:0}
+.chat-input input{font-size:16px}
+@media(max-width:760px){
+ header{height:62px;padding:0 14px}.logo{font-size:19px}.screen{padding-top:22px;padding-bottom:26px}
+ .hero{padding:25px 0 16px}.hero h1{font-size:clamp(34px,10vw,52px)}
+ .home-actions{grid-template-columns:1fr;gap:12px;margin:22px auto}.action-card{display:flex;align-items:center;text-align:left;gap:14px;padding:16px}.action-card .symbol{flex:0 0 52px;width:52px;height:52px;margin:0;font-size:27px}.action-card h3{font-size:16px}.action-card p{margin-top:4px}
+ .layout{grid-template-columns:minmax(0,1fr);gap:12px}.panel{padding:15px;border-radius:14px}.form-card{padding:22px 18px;margin:16px auto}
+ .room-top{align-items:flex-start;gap:10px}.room-code{font-size:12px;padding:10px 11px;letter-spacing:2px}.room-code button{margin-left:4px!important}
+ .game-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.game-option{padding:11px 9px;font-size:13px;min-height:70px}
+ .chat-box{height:190px}.chat-input{gap:6px}.chat-input button{padding:0 12px}
+ .board{gap:6px;max-width:min(92vw,390px)}.connect-board{gap:3px;padding:6px;max-width:100%}.connect-column{gap:3px}.connect-disc{border-width:1px}
+ .bingo-wrap{width:100%}.bingo-grid,.bingo-head{gap:4px}.bingo-cell{border-radius:6px;min-width:0}.bingo-number{font-size:28px}
+ .extra-game{padding:12px}.extra-grid{gap:7px}.extra-btn{padding:12px 6px;font-size:13px}.memory-grid{gap:6px}
+ .aki-actions{flex-direction:column}.aki-actions button{width:100%}.aki-answer button{min-height:44px}
+ .about-card{padding:22px 18px}.about-card h2{font-size:23px}
+}
+@media(max-width:380px){.game-list{grid-template-columns:1fr}.room-code{letter-spacing:1px}.room-top{flex-direction:column}.room-code{max-width:100%}.chat-input button{padding:0 9px;font-size:12px}}
+
+
+.ludo-tokens{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ludo-token{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border-radius:10px;background:#20385b;color:#ffd43b;font-weight:900}.race-row{display:grid;grid-template-columns:90px 1fr 55px;align-items:center;gap:9px;margin:14px 0;font-size:12px}.race-track{height:15px;background:#0b1424;border:1px solid #354b6d;border-radius:20px;overflow:hidden}.race-track span{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#ff5968,#42a5ff);border-radius:20px}.chess-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:480px;margin:16px auto;border:4px solid #52627b;border-radius:8px;overflow:hidden;aspect-ratio:1}.chess-square{border:0;min-width:0;aspect-ratio:1;font-size:clamp(20px,5vw,42px);display:grid;place-items:center;padding:0}.chess-square.light{background:#e6d5b8;color:#182235}.chess-square.dark{background:#71839b;color:#111827}.chess-square.selected{box-shadow:inset 0 0 0 4px #ffd43b}.chess-square.legal{background:#3a9b7a;color:#fff}
 
 </style>
 </head>
@@ -328,10 +357,10 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
                 <div class="notice" id="gameNotice">
                     Choose a game to play with your friends.
                 </div>
-                <div id="akinatorSetup" class="akinator-card" style="display:none;margin-top:15px">
-                    <h3 style="margin-bottom:6px">🧠 AKINATOR ROLES</h3>
+                <div id="guess_whoSetup" class="guess_who-card" style="display:none;margin-top:15px">
+                    <h3 style="margin-bottom:6px">🧠 GUESS WHO ROLES</h3>
                     <p class="muted small">One player secretly writes a name. The other asks questions or guesses.</p>
-                    <div class="akinator-role">
+                    <div class="guess_who-role">
                         <div class="field"><label>Who will write the secret name?</label><select id="akiWriter"></select></div>
                         <div class="field"><label>Who will ask / guess?</label><select id="akiAsker"></select></div>
                     </div>
@@ -339,6 +368,7 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
                 <button class="primary full" style="margin-top:17px"
                         id="startButton" onclick="startGame()">START GAME</button>
                 <button class="secondary full" id="returnGameButton" style="display:none;margin-top:9px" onclick="renderGame()">↩ RETURN TO GAME</button>
+                <button class="danger full" id="endGameButton" style="display:none;margin-top:9px" onclick="endGameToLobby()">END GAME & CHANGE GAME</button>
                 <p class="muted small" id="hostHint" style="margin-top:10px">
                     Only the room host can start the game.
                 </p>
@@ -392,7 +422,8 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
             <div class="connect-board" id="connectFourBoard" style="display:none"></div>
             <div id="bingoPanel" class="bingo-wrap" style="display:none"></div>
             <div id="extraGamePanel" style="display:none;text-align:left"></div>
-            <div id="akinatorPanel" style="display:none;text-align:left"></div>
+            <div id="advancedGamePanel" style="display:none;text-align:left"></div>
+            <div id="guess_whoPanel" style="display:none;text-align:left"></div>
             <div class="game-actions" id="standardGameActions">
                 <button class="secondary" onclick="rematch()">REMATCH</button>
                 <button class="secondary" onclick="backToRoom()">ROOM LOBBY</button>
@@ -440,18 +471,16 @@ const supabaseClient = window.supabase.createClient(
 // GAME LIST
 const games = [
     {id:"tic_tac_toe",name:"Tic Tac Toe",players:"2 Players",ready:true},
-    {id:"ludo",name:"Ludo",players:"2–4 Players"},
-    {id:"chess",name:"Chess",players:"2 Players"},
+    {id:"ludo",name:"Ludo",players:"2–4 Players",ready:true},
+    {id:"chess",name:"Chess",players:"2 Players",ready:true},
     {id:"rps",name:"Rock Paper Scissors",players:"2 Players",ready:true},
     {id:"quiz_battle",name:"Quiz Battle",players:"2 Players",ready:true},
-    {id:"guess_who",name:"Guess Who?",players:"2 Players"},
     {id:"bingo",name:"Bingo",players:"2–4 Players",ready:true},
     {id:"connect_four",name:"Connect Four",players:"2 Players",ready:true},
-    {id:"akinator",name:"Akinator: Name Guess",players:"2 Players",ready:true},
+    {id:"guess_who",name:"Guess Who?",players:"2 Players",ready:true},
     {id:"memory_match",name:"Memory Match",players:"2 Players",ready:true},
     {id:"guess_word",name:"Word Scramble",players:"2 Players",ready:true},
-    {id:"dots_boxes",name:"Dots and Boxes",players:"2 Players",ready:true},
-    {id:"car_race",name:"Car Race",players:"2–4 Players"}
+    {id:"car_race",name:"Car Race",players:"2–4 Players",ready:true}
 ];
 
 let currentRoom = null;
@@ -485,7 +514,7 @@ function renderGameLists(){
     allList.innerHTML = "";
     roomList.innerHTML = "";
 
-    const gameIcons={tic_tac_toe:"❎",ludo:"🎲",chess:"♟️",rps:"✊",quiz_battle:"🧠",guess_who:"🕵️",bingo:"🟡",connect_four:"🔴",akinator:"💡",memory_match:"🧩",guess_word:"🔤",dots_boxes:"🔷",car_race:"🏎️"};
+    const gameIcons={tic_tac_toe:"❎",ludo:"🎲",chess:"♟️",rps:"✊",quiz_battle:"🧠",guess_who:"🕵️",bingo:"🟡",connect_four:"🔴",memory_match:"🧩",guess_word:"🔤",car_race:"🏎️"};
     games.forEach(game=>{
         const status = game.ready ? "AVAILABLE" : "COMING SOON";
         const icon=gameIcons[game.id]||"🎮";
@@ -512,10 +541,13 @@ function escapeHTML(value){
 }
 
 function initialGameState(gameId="tic_tac_toe"){
+    if(gameId === "ludo") return {players:[],pawns:{},turn:0,dice:null,rolled:false,winner:null,lastMessage:"Roll a 6 to bring a token out."};
+    if(gameId === "car_race") return {positions:{},turn:0,lastRoll:null,winner:null,finish:35};
+    if(gameId === "chess") return {fen:(typeof Chess!=="undefined"?new Chess().fen():""),selected:null,lastMove:null,winner:null};
     if(gameId === "connect_four"){
         return {board:Array(42).fill(""),turn:"R",winner:null,draw:false};
     }
-    if(gameId === "akinator"){
+    if(gameId === "guess_who"){
         return {stage:"setup",writer:"",asker:"",pending:null,history:[],winner:null,questionCount:0,lastGuessId:null,lastGuessResult:""};
     }
     if(gameId === "bingo"){
@@ -525,7 +557,6 @@ function initialGameState(gameId="tic_tac_toe"){
     if(gameId === "memory_match") return {cards:[],opened:[],matched:[],turn:0,scores:{},winner:null};
     if(gameId === "guess_word") return {word:"",scramble:"",winner:null,round:1,solved:false};
     if(gameId === "quiz_battle") return {index:0,turn:0,scores:{},winner:null,questions:quizQuestions()};
-    if(gameId === "dots_boxes") return {edges:{},boxes:{},turn:0,scores:{},winner:null};
     return {
         board:["","","","","","","","",""],
         turn:"X",
@@ -740,11 +771,12 @@ function renderRoom(){
     const isHost = currentPlayer === currentRoom.host_name;
     const isPlaying = currentRoom.status === "playing";
     document.getElementById("startButton").disabled = !isHost || isPlaying;
-    document.getElementById("startButton").style.display = isPlaying ? "none" : "block";
+    document.getElementById("startButton").style.display = (!isHost || isPlaying) ? "none" : "block";
     document.getElementById("returnGameButton").style.display = isPlaying ? "block" : "none";
+    document.getElementById("endGameButton").style.display = (isPlaying && isHost) ? "block" : "none";
     document.getElementById("hostHint").textContent = isPlaying
         ? "Game is in progress. Return whenever you are ready."
-        : (isHost ? "You are the host. Choose a game and start." : "Waiting for the host to start the game.");
+        : (isHost ? "You are the host. Choose a game and start." : "Waiting for the host. Only the host controls game selection and start.");
 
     games.forEach(game=>{
         const button = document.getElementById("option-"+game.id);
@@ -757,13 +789,13 @@ function renderRoom(){
     const selected = games.find(g=>g.id===currentRoom.game_name);
     document.getElementById("gameNotice").textContent =
         selected && selected.ready ? selected.name+" is ready to play." : "This game is coming soon.";
-    const setup = document.getElementById("akinatorSetup");
-    setup.style.display = currentRoom.game_name === "akinator" && !isPlaying ? "block" : "none";
-    if(currentRoom.game_name === "akinator") renderAkinatorRoleSelectors();
+    const setup = document.getElementById("guess_whoSetup");
+    setup.style.display = currentRoom.game_name === "guess_who" && !isPlaying ? "block" : "none";
+    if(currentRoom.game_name === "guess_who") renderGuessWhoRoleSelectors();
 }
 
-// AKINATOR ROLE PICKER
-function renderAkinatorRoleSelectors(){
+// GUESS WHO ROLE PICKER
+function renderGuessWhoRoleSelectors(){
     const writer = document.getElementById("akiWriter");
     const asker = document.getElementById("akiAsker");
     if(!writer || !asker) return;
@@ -783,7 +815,7 @@ function renderAkinatorRoleSelectors(){
 
 // SELECT GAME
 async function selectGame(gameId){
-    if(!currentRoom || currentPlayer !== currentRoom.host_name) return;
+    if(!currentRoom || currentPlayer !== currentRoom.host_name || currentRoom.status!=="waiting") return;
 
     const game = games.find(g=>g.id===gameId);
     if(!game) return;
@@ -815,14 +847,14 @@ async function selectGame(gameId){
 
 // START GAME
 async function startGame(){
-    if(!currentRoom) return;
+    if(!currentRoom || currentRoom.status!=="waiting") return;
 
     if(currentPlayer !== currentRoom.host_name){
         alert("Only the host can start the game.");
         return;
     }
 
-    if(!["tic_tac_toe","connect_four","akinator","bingo","rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name)){
+    if(!["tic_tac_toe","connect_four","guess_who","bingo","rps","memory_match","guess_word","quiz_battle","ludo","chess","car_race"].includes(currentRoom.game_name)){
         alert("This game is coming soon.");
         return;
     }
@@ -831,10 +863,12 @@ async function startGame(){
         alert("At least 2 players are required.");
         return;
     }
-    if(["rps","memory_match","guess_word","quiz_battle","dots_boxes","tic_tac_toe","connect_four"].includes(currentRoom.game_name) && players.length !== 2){
+    if(currentRoom.game_name === "chess" && typeof Chess === "undefined"){alert("Chess engine did not load. Refresh the page and try again.");return;}
+    if(["rps","memory_match","guess_word","quiz_battle","tic_tac_toe","connect_four","chess","guess_who"].includes(currentRoom.game_name) && players.length !== 2){
         alert("This game supports exactly 2 players. Please keep only 2 players in this room.");
         return;
     }
+    if(["ludo","car_race","bingo"].includes(currentRoom.game_name) && (players.length<2 || players.length>4)){alert("This game supports 2 to 4 players.");return;}
 
     let startState = initialGameState(currentRoom.game_name);
     if(currentRoom.game_name === "bingo"){
@@ -849,8 +883,10 @@ async function startGame(){
     }
     if(currentRoom.game_name === "guess_word") startState=makeScrambleState(1);
     if(currentRoom.game_name === "quiz_battle") startState={...startState,questions:quizQuestions(),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))};
-    if(currentRoom.game_name === "dots_boxes") startState={...startState,scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))};
-    if(currentRoom.game_name === "akinator"){
+    if(currentRoom.game_name === "ludo") startState=makeLudoStartState(players.map(p=>p.username));
+    if(currentRoom.game_name === "car_race") startState=makeRaceStartState(players.map(p=>p.username));
+    if(currentRoom.game_name === "chess") startState={...startState,fen:new Chess().fen()};
+    if(currentRoom.game_name === "guess_who"){
         const writer = document.getElementById("akiWriter").value;
         const asker = document.getElementById("akiAsker").value;
         if(!writer || !asker || writer === asker){alert("Choose two different players for the roles.");return;}
@@ -889,17 +925,26 @@ function renderGame(){
 
     document.getElementById("gameRoomCode").textContent = currentRoom.room_code;
 
-    const aki = currentRoom.game_name === "akinator";
+    const aki = currentRoom.game_name === "guess_who";
     const bingo = currentRoom.game_name === "bingo";
-    document.getElementById("akinatorPanel").style.display = aki ? "block" : "none";
+    const advanced = ["ludo","chess","car_race"].includes(currentRoom.game_name);
+    document.getElementById("advancedGamePanel").style.display = advanced ? "block" : "none";
+    document.getElementById("guess_whoPanel").style.display = aki ? "block" : "none";
     document.getElementById("bingoPanel").style.display = bingo ? "block" : "none";
-    const extra = ["rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name);
+    const extra = ["rps","memory_match","guess_word","quiz_battle"].includes(currentRoom.game_name);
     document.getElementById("extraGamePanel").style.display = extra ? "block" : "none";
     document.getElementById("standardGameActions").style.display = aki ? "none" : "flex";
-    if(aki){
+    if(advanced){
         document.getElementById("ticTacToeBoard").style.display = "none";
         document.getElementById("connectFourBoard").style.display = "none";
-        renderAkinator();
+        document.getElementById("bingoPanel").style.display = "none";
+        document.getElementById("extraGamePanel").style.display = "none";
+        document.getElementById("guess_whoPanel").style.display = "none";
+        renderAdvancedGame();
+    }else if(aki){
+        document.getElementById("ticTacToeBoard").style.display = "none";
+        document.getElementById("connectFourBoard").style.display = "none";
+        renderGuessWho();
     }else if(bingo){
         document.getElementById("ticTacToeBoard").style.display = "none";
         document.getElementById("connectFourBoard").style.display = "none";
@@ -1167,15 +1212,7 @@ function renderExtraGame(){
  }else if(id==="quiz_battle"){
   const q=state.questions?.[state.index],turn=players[state.turn]?.username;
   panel.innerHTML=`<div class="extra-game"><h3>❓ QUIZ BATTLE</h3><p class="muted small">Take turns answering. Correct answer earns 1 point.</p>${q?`<h3>${state.index+1}. ${escapeHTML(q.q)}</h3><div class="extra-grid">${q.a.map((a,i)=>`<button class="extra-btn" onclick="answerQuiz(${i})" ${turn!==currentPlayer||state.winner?"disabled":""}>${String.fromCharCode(65+i)}. ${escapeHTML(a)}</button>`).join("")}</div>`:""}<p class="notice">${state.winner?"🏆 "+escapeHTML(state.winner)+" wins!":`Turn: ${escapeHTML(turn||"")}`}</p><p>${scoreLine(state.scores)}</p>${state.winner?`<button class="primary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
- }else if(id==="dots_boxes"){
-  const edges=state.edges||{},boxes=state.boxes||{},turn=players[state.turn]?.username;
-  let cells="";for(let r=0;r<7;r++)for(let c=0;c<7;c++){
-   if(r%2===0&&c%2===0)cells+='<span class="dot"></span>';
-   else if(r%2===0) {const k=`h${r/2}_${(c-1)/2}`;cells+=`<button class="edge ${edges[k]?"on":""}" onclick="drawDotEdge('${k}')" ${edges[k]||state.winner?"disabled":""}></button>`;}
-   else if(c%2===0){const k=`v${(r-1)/2}_${c/2}`;cells+=`<button class="edge v ${edges[k]?"on":""}" onclick="drawDotEdge('${k}')" ${edges[k]||state.winner?"disabled":""}></button>`;}
-   else {const k=`${(r-1)/2}_${(c-1)/2}`;cells+=`<span class="box-cell">${escapeHTML(boxes[k]||"")}</span>`;}
-  }
-  panel.innerHTML=`<div class="extra-game"><h3>🔷 DOTS AND BOXES</h3><p class="muted small">Draw an edge. Complete a box to score and play again.</p><div class="dots-grid">${cells}</div><p class="notice">${state.winner?"🏆 "+escapeHTML(state.winner)+" wins!":"Turn: "+escapeHTML(turn||"")}</p><p>${scoreLine(state.scores)}</p>${state.winner?`<button class="primary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
+
  }
 }
 async function saveExtraState(state){const {data,error}=await supabaseClient.from("rooms").update({game_state:state}).eq("id",currentRoom.id).select().single();if(error){console.error(error);alert("Move save nahi hui. Dobara try karo.");return;}currentRoom=data;renderGame();}
@@ -1185,7 +1222,28 @@ async function flipMemory(i){const s=currentRoom.game_state;if(s.winner||s.opene
 async function submitScramble(){const s=currentRoom.game_state,el=document.getElementById("scrambleGuess"),guess=(el?.value||"").trim().toUpperCase();if(!guess||s.winner)return;if(guess===s.word)await saveExtraState({...s,winner:currentPlayer,solved:true});else{el.value="";alert("Not correct. Try again!");}}
 async function nextScramble(){const s=currentRoom.game_state;await saveExtraState(makeScrambleState((s.round||1)+1));}
 async function answerQuiz(index){const s=currentRoom.game_state,q=s.questions?.[s.index];if(!q||s.winner||players[s.turn]?.username!==currentPlayer)return;const scores={...(s.scores||{})};if(index===q.c)scores[currentPlayer]=(scores[currentPlayer]||0)+1;const next=s.index+1,done=next>=s.questions.length,winner=done?Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]:null;await saveExtraState({...s,index:next,turn:1-s.turn,scores,winner});}
-async function drawDotEdge(key){const s=currentRoom.game_state;if(s.winner||s.edges?.[key]||players[s.turn]?.username!==currentPlayer)return;const edges={...(s.edges||{}),[key]:currentPlayer},boxes={...(s.boxes||{})},scores={...(s.scores||{})};let gained=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const id=`${r}_${c}`;if(boxes[id])continue;const around=[`h${r}_${c}`,`h${r+1}_${c}`,`v${r}_${c}`,`v${r}_${c+1}`];if(around.every(k=>edges[k])){boxes[id]=currentPlayer;gained++;}}scores[currentPlayer]=(scores[currentPlayer]||0)+gained;const complete=Object.keys(boxes).length===9,winner=complete?Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]:null;const nextTurn=gained?s.turn:1-s.turn;await saveExtraState({...s,edges,boxes,scores,turn:nextTurn,winner});}
+
+// ADVANCED GAMES: LUDO, CHESS AND CAR RACE
+function makeLudoStartState(names){
+ const pawns={};names.forEach(n=>pawns[n]=[-1,-1,-1,-1]);
+ return {players:names,pawns,turn:0,dice:null,rolled:false,winner:null,lastMessage:"Roll a 6 to bring a token out."};
+}
+function ludoCanMove(state,name,index){const pos=state.pawns?.[name]?.[index];return pos!==undefined&&pos<56&&(pos>=0||state.dice===6);}
+function renderLudo(panel,state){
+ const name=state.players?.[state.turn],myTurn=name===currentPlayer;
+ const playerRows=(state.players||[]).map((n,i)=>`<div class="bingo-player"><b>${escapeHTML(n)} ${i===state.turn?"◀ TURN":""}</b><div class="ludo-tokens">${(state.pawns[n]||[]).map((pos,j)=>`<span class="ludo-token">${pos===-1?"🏠":pos===56?"🏁":pos+1}</span>`).join(" ")}</div></div>`).join("");
+ const tokens=(state.pawns?.[currentPlayer]||[]).map((pos,i)=>`<button class="extra-btn" onclick="moveLudoToken(${i})" ${!myTurn||!state.rolled||!ludoCanMove(state,currentPlayer,i)||state.winner?"disabled":""}>TOKEN ${i+1} · ${pos===-1?"BASE":pos===56?"HOME":pos+1}</button>`).join("");
+ panel.innerHTML=`<div class="extra-game"><h3>🎲 LUDO RACE</h3><p class="muted small">Roll 6 to leave base. Capture an opponent by landing on their square. Reach 56 to finish a token.</p><div class="bingo-number">${state.dice||"🎲"}</div><button class="primary full" onclick="rollLudo()" ${!myTurn||state.rolled||state.winner?"disabled":""}>ROLL DICE</button><p class="notice">${escapeHTML(state.lastMessage||("Turn: "+name))}</p><h3>Move one of your tokens</h3><div class="extra-grid">${tokens}</div><h3>Players</h3>${playerRows}${state.winner?`<p class="notice">🏆 ${escapeHTML(state.winner)} wins Ludo!</p><button class="secondary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
+}
+async function rollLudo(){const s=currentRoom.game_state;if(s.winner||s.rolled||s.players[s.turn]!==currentPlayer)return;const dice=1+Math.floor(Math.random()*6);const hasMove=(s.pawns[currentPlayer]||[]).some(pos=>pos===-1?dice===6:pos+dice<=56);if(!hasMove){const nextTurn=dice===6?s.turn:(s.turn+1)%s.players.length;await saveExtraState({...s,dice,rolled:false,turn:nextTurn,lastMessage:`${currentPlayer} rolled ${dice}. No valid move.`});return;}await saveExtraState({...s,dice,rolled:true,lastMessage:`${currentPlayer} rolled ${dice}. Choose a token.`});}
+async function moveLudoToken(index){const s=currentRoom.game_state;if(s.winner||!s.rolled||s.players[s.turn]!==currentPlayer||!ludoCanMove(s,currentPlayer,index))return;const pawns=JSON.parse(JSON.stringify(s.pawns));let pos=pawns[currentPlayer][index];pos=pos===-1?0:pos+s.dice;if(pos>56)return;pawns[currentPlayer][index]=pos;let captured="";if(pos<51){const global=(s.players.indexOf(currentPlayer)*13+pos)%52;const safe=[0,8,13,21,26,34,39,47].includes(global);if(!safe){for(const other of s.players){if(other===currentPlayer)continue;for(let j=0;j<4;j++){const op=pawns[other][j];if(op>=0&&op<51&&(s.players.indexOf(other)*13+op)%52===global){pawns[other][j]=-1;captured=other;}}}}}const winner=pawns[currentPlayer].every(v=>v===56)?currentPlayer:null;const extra=s.dice===6||captured||pos===56;const turn=extra?s.turn:(s.turn+1)%s.players.length;await saveExtraState({...s,pawns,rolled:false,dice:s.dice,winner,turn,lastMessage:winner?`${currentPlayer} wins!`:captured?`${currentPlayer} captured ${captured}'s token!`:extra?`${currentPlayer} gets another turn.`:`${currentPlayer} moved token ${index+1}.`});}
+function makeRaceStartState(names){return {players:names,positions:Object.fromEntries(names.map(n=>[n,0])),turn:0,lastRoll:null,winner:null,finish:35};}
+function renderRace(panel,s){const current=s.players?.[s.turn];const rows=s.players.map((n,i)=>`<div class="race-row"><b>${escapeHTML(n)}</b><div class="race-track"><span style="width:${Math.min(100,(s.positions[n]/s.finish)*100)}%"></span></div><strong>${s.positions[n]}/${s.finish}</strong></div>`).join("");panel.innerHTML=`<div class="extra-game"><h3>🏎️ MINI CAR RACE</h3><p class="muted small">Take turns rolling the dice. First car to reach the finish wins.</p><div class="bingo-number">${s.lastRoll||"🏁"}</div><button class="primary full" onclick="rollRace()" ${s.winner||current!==currentPlayer?"disabled":""}>${current===currentPlayer?"ROLL TO MOVE":"WAIT FOR YOUR TURN"}</button><p class="notice">${s.winner?"🏆 "+escapeHTML(s.winner)+" wins the race!":"Turn: "+escapeHTML(current||"")}</p>${rows}${s.winner?'<button class="secondary full" onclick="rematch()">RACE AGAIN</button>':""}</div>`;}
+async function rollRace(){const s=currentRoom.game_state;if(s.winner||s.players[s.turn]!==currentPlayer)return;const roll=1+Math.floor(Math.random()*6),positions={...s.positions};positions[currentPlayer]=Math.min(s.finish,positions[currentPlayer]+roll);const winner=positions[currentPlayer]>=s.finish?currentPlayer:null;await saveExtraState({...s,positions,lastRoll:roll,winner,turn:winner?s.turn:(s.turn+1)%s.players.length});}
+const chessGlyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
+function renderChess(panel,s){if(typeof Chess==="undefined"){panel.innerHTML='<p class="notice">Chess engine did not load. Refresh the page and try again.</p>';return;}const game=new Chess(s.fen||new Chess().fen()),myColor=players.findIndex(p=>p.username===currentPlayer)===0?"w":"b",board=game.board();let html="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const piece=board[r][c],square="abcdefgh"[c]+(8-r),selected=s.selected===square,legal=s.selected?game.moves({square:s.selected,verbose:true}).some(m=>m.to===square):false;html+=`<button class="chess-square ${(r+c)%2?"dark":"light"} ${selected?"selected":""} ${legal?"legal":""}" onclick="tapChessSquare('${square}')">${piece?chessGlyph[piece.color][piece.type]:legal?"•":""}</button>`;}const turn=game.turn()==="w"?players[0]?.username:players[1]?.username;const status=s.winner?`${s.winner} WINS!`:game.in_checkmate()?`${turn} is checkmated`:game.in_check()?`${turn} is in check`:game.in_draw()?"Draw":"Turn: "+turn;panel.innerHTML=`<div class="extra-game"><h3>♟️ CHESS</h3><p class="muted small">Tap one of your pieces, then tap a highlighted destination square. White moves first.</p><div class="chess-board">${html}</div><p class="notice">${escapeHTML(status)}${turn===currentPlayer&&!s.winner?" · YOUR TURN":""}</p><p class="muted small">You play ${myColor==="w"?"White":"Black"}.</p>${s.winner||game.game_over()?'<button class="secondary full" onclick="rematch()">NEW GAME</button>':""}</div>`;}
+async function tapChessSquare(square){const s=currentRoom.game_state,game=new Chess(s.fen||new Chess().fen()),myColor=players.findIndex(p=>p.username===currentPlayer)===0?"w":"b";if(s.winner||game.turn()!==myColor)return;const piece=game.get(square);if(s.selected){let move=null;try{move=game.move({from:s.selected,to:square,promotion:"q"});}catch(e){}if(move){const winner=game.game_over()?currentPlayer:null;await saveExtraState({...s,fen:game.fen(),selected:null,lastMove:{from:move.from,to:move.to},winner});return;}}const chosen=piece&&piece.color===myColor?square:null;await saveExtraState({...s,selected:chosen});}
+function renderAdvancedGame(){const panel=document.getElementById("advancedGamePanel"),id=currentRoom.game_name,s=currentRoom.game_state||initialGameState(id);if(id==="ludo")renderLudo(panel,s);else if(id==="car_race")renderRace(panel,s);else if(id==="chess")renderChess(panel,s);}
 
 // BINGO — shared number draw with an individual 5x5 card for each player.
 function makeBingoStartState(names){
@@ -1257,13 +1315,13 @@ async function restartBingo(){
     await saveBingoState(makeBingoStartState(players.map(p=>p.username)));
 }
 
-// AKINATOR: ONE PLAYER KEEPS A SECRET NAME, THE OTHER ASKS / GUESSES.
+// GUESS WHO: ONE PLAYER KEEPS A SECRET NAME, THE OTHER ASKS / GUESSES.
 function akiSecretKey(){return "pt_aki_secret_"+(currentRoom?.id || "none");}
 function getAkiSecret(){try{return localStorage.getItem(akiSecretKey()) || "";}catch(e){return "";}}
 function setAkiSecret(value){try{localStorage.setItem(akiSecretKey(),value);}catch(e){alert("This browser could not save the private name. Enable local storage and retry.");}}
-function renderAkinator(){
-    const state=currentRoom.game_state || initialGameState("akinator");
-    const panel=document.getElementById("akinatorPanel");
+function renderGuessWho(){
+    const state=currentRoom.game_state || initialGameState("guess_who");
+    const panel=document.getElementById("guess_whoPanel");
     const isWriter=currentPlayer===state.writer;
     const isAsker=currentPlayer===state.asker;
     document.getElementById("gameStatus").textContent=state.winner ? state.winner+" WON THE GAME!" : "🧠 GUESS THE SECRET NAME";
@@ -1271,22 +1329,22 @@ function renderAkinator(){
     let history=(state.history||[]).map((item,i)=>`<div class="aki-history-item"><b>Q${i+1}:</b> ${escapeHTML(item.question)}<br><b>Answer:</b> ${escapeHTML(item.answer)}</div>`).join("");
     let html=`<div class="aki-pill">${state.winner ? "ROUND FINISHED" : (state.questionCount || 0) + " QUESTIONS ASKED"}</div><div class="aki-history">${history||'<span class="muted small">Questions and answers will appear here.</span>'}</div>`;
     if(state.winner){
-        html+=`<div class="akinator-card" style="text-align:center"><h2>🎉 ${escapeHTML(state.winner)} WINS!</h2><p class="muted" style="margin-top:8px">The secret name was guessed.</p>${currentPlayer===currentRoom.host_name?'<button class="primary" style="margin-top:15px" onclick="resetAkinatorRound()">PLAY AGAIN</button>':'<p class="muted small" style="margin-top:12px">Waiting for the host to start another round.</p>'}</div>`;
+        html+=`<div class="guess_who-card" style="text-align:center"><h2>🎉 ${escapeHTML(state.winner)} WINS!</h2><p class="muted" style="margin-top:8px">The secret name was guessed.</p>${currentPlayer===currentRoom.host_name?'<button class="primary" style="margin-top:15px" onclick="resetGuessWhoRound()">PLAY AGAIN</button>':'<p class="muted small" style="margin-top:12px">Waiting for the host to start another round.</p>'}</div>`;
     }else if(state.stage==="secret"){
         if(isWriter){
-            html+=`<div class="akinator-card"><h3>🔒 Choose your secret name</h3><p class="muted small">Only you will see this name. It is saved on this device and is NOT sent to the shared room state.</p><input class="aki-input" id="akiSecretInput" maxlength="80" placeholder="Type a person / character / thing name"><button class="primary full" onclick="saveAkinatorSecret()">LOCK SECRET NAME</button></div>`;
+            html+=`<div class="guess_who-card"><h3>🔒 Choose your secret name</h3><p class="muted small">Only you will see this name. It is saved on this device and is NOT sent to the shared room state.</p><input class="aki-input" id="akiSecretInput" maxlength="80" placeholder="Type a person / character / thing name"><button class="primary full" onclick="saveGuessWhoSecret()">LOCK SECRET NAME</button></div>`;
         }else{
             html+=`<div class="aki-secret">🔐 ${escapeHTML(state.writer)} is choosing a secret name. You cannot see it.</div>`;
         }
     }else if(state.pending && state.pending.type==="question"){
         if(isWriter){
-            html+=`<div class="akinator-card"><div class="aki-pill">YOUR TURN TO ANSWER</div><h3>❓ ${escapeHTML(state.pending.text)}</h3><p class="muted small" style="margin-top:8px">Answer honestly so the other player can narrow it down.</p><div class="aki-answer"><button class="primary" onclick="answerAkinator('Yes')">YES</button><button class="secondary" onclick="answerAkinator('No')">NO</button><button class="secondary" onclick="answerAkinator('Maybe')">MAYBE</button></div></div>`;
+            html+=`<div class="guess_who-card"><div class="aki-pill">YOUR TURN TO ANSWER</div><h3>❓ ${escapeHTML(state.pending.text)}</h3><p class="muted small" style="margin-top:8px">Answer honestly so the other player can narrow it down.</p><div class="aki-answer"><button class="primary" onclick="answerGuessWho('Yes')">YES</button><button class="secondary" onclick="answerGuessWho('No')">NO</button><button class="secondary" onclick="answerGuessWho('Maybe')">MAYBE</button></div></div>`;
         }else{
             html+=`<div class="aki-secret">⏳ Waiting for ${escapeHTML(state.writer)} to answer: <b>${escapeHTML(state.pending.text)}</b></div>`;
         }
     }else if(state.stage==="asking"){
         if(isAsker){
-            html+=`<div class="akinator-card"><div class="aki-pill">YOUR TURN — ASK OR GUESS</div><input class="aki-input" id="akiQuestionInput" maxlength="180" placeholder="Ask a question OR type your guess"><div class="aki-actions"><button class="primary" onclick="sendAkinatorQuestion()">ASK QUESTION</button><button class="secondary" onclick="sendAkinatorGuess()">GUESS NAME</button></div><p class="muted small" style="margin-top:10px">Example question: Is this character from a movie?</p></div>`;
+            html+=`<div class="guess_who-card"><div class="aki-pill">YOUR TURN — ASK OR GUESS</div><input class="aki-input" id="akiQuestionInput" maxlength="180" placeholder="Ask a question OR type your guess"><div class="aki-actions"><button class="primary" onclick="sendGuessWhoQuestion()">ASK QUESTION</button><button class="secondary" onclick="sendGuessWhoGuess()">GUESS NAME</button></div><p class="muted small" style="margin-top:10px">Example question: Is this character from a movie?</p></div>`;
         }else{
             html+=`<div class="aki-secret">💭 ${escapeHTML(state.asker)} is thinking of a question or guess. Your secret name stays private.</div>`;
         }
@@ -1294,33 +1352,33 @@ function renderAkinator(){
     }
     panel.innerHTML=html;
     // The secret owner checks guesses locally; the secret itself never enters Supabase.
-    if(isWriter && state.pending?.type==="guess" && state.pending.id!==state.lastGuessId){checkAkinatorGuess(state.pending);}
+    if(isWriter && state.pending?.type==="guess" && state.pending.id!==state.lastGuessId){checkGuessWhoGuess(state.pending);}
 }
-async function updateAkinatorState(next){
+async function updateGuessWhoState(next){
     const {data,error}=await supabaseClient.from("rooms").update({game_state:next}).eq("id",currentRoom.id).select().single();
-    if(error){console.error(error);alert("Akinator update failed. Please retry.");return false;}
+    if(error){console.error(error);alert("Guess Who update failed. Please retry.");return false;}
     currentRoom=data;renderGame();return true;
 }
-async function saveAkinatorSecret(){
+async function saveGuessWhoSecret(){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==state.writer)return;
     const value=document.getElementById("akiSecretInput")?.value.trim();
     if(!value){alert("Type a secret name first.");return;}
     setAkiSecret(value);
-    await updateAkinatorState({...state,stage:"asking",pending:null,history:[],questionCount:0,lastGuessId:null,lastGuessResult:""});
+    await updateGuessWhoState({...state,stage:"asking",pending:null,history:[],questionCount:0,lastGuessId:null,lastGuessResult:""});
 }
-async function sendAkinatorQuestion(){
+async function sendGuessWhoQuestion(){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==state.asker || state.stage!=="asking")return;
     const input=document.getElementById("akiQuestionInput");const text=input?.value.trim();
     if(!text){alert("Write a question first.");return;}
-    await updateAkinatorState({...state,pending:{type:"question",text,id:String(Date.now())},lastGuessResult:""});
+    await updateGuessWhoState({...state,pending:{type:"question",text,id:String(Date.now())},lastGuessResult:""});
 }
-async function sendAkinatorGuess(){
+async function sendGuessWhoGuess(){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==state.asker || state.stage!=="asking")return;
     const input=document.getElementById("akiQuestionInput");const text=input?.value.trim();
     if(!text){alert("Type your guess first.");return;}
-    await updateAkinatorState({...state,pending:{type:"guess",text,id:String(Date.now())},lastGuessResult:"Checking your guess..."});
+    await updateGuessWhoState({...state,pending:{type:"guess",text,id:String(Date.now())},lastGuessResult:"Checking your guess..."});
 }
-function normalizeAkiName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");}
+function normalizeAkiName(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]/gu,"");}
 function akiSimilarity(a,b){
     a=normalizeAkiName(a);b=normalizeAkiName(b);if(!a||!b)return 0;if(a===b)return 1;
     if(Math.min(a.length,b.length)>=3 && (a.includes(b)||b.includes(a)))return .9;
@@ -1328,36 +1386,36 @@ function akiSimilarity(a,b){
     for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));for(let j=0;j<=b.length;j++)prev[j]=cur[j];}
     return 1-prev[b.length]/Math.max(a.length,b.length);
 }
-async function checkAkinatorGuess(pending){
+async function checkGuessWhoGuess(pending){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==state.writer || state.pending?.id!==pending.id)return;
     const secret=getAkiSecret();
-    if(!secret){alert("Your private secret name is missing on this device. Restart the Akinator round and enter it again.");return;}
+    if(!secret){alert("Your private secret name is missing on this device. Restart the Guess Who round and enter it again.");return;}
     const score=akiSimilarity(secret,pending.text);
-    if(score>=.78){await updateAkinatorState({...state,winner:state.asker,stage:"finished",lastGuessId:pending.id,lastGuessResult:"Correct guess!",pending:null});}
-    else{await updateAkinatorState({...state,pending:null,lastGuessId:pending.id,lastGuessResult:"Not quite! Ask another question or try another guess."});}
+    if(score>=.78){await updateGuessWhoState({...state,winner:state.asker,stage:"finished",lastGuessId:pending.id,lastGuessResult:"Correct guess!",pending:null});}
+    else{await updateGuessWhoState({...state,pending:null,lastGuessId:pending.id,lastGuessResult:"Not quite! Ask another question or try another guess."});}
 }
-async function answerAkinator(answer){
+async function answerGuessWho(answer){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==state.writer || state.pending?.type!=="question")return;
     const history=[...(state.history||[]),{question:state.pending.text,answer}];
-    await updateAkinatorState({...state,stage:"asking",pending:null,history,questionCount:history.length,lastGuessResult:""});
+    await updateGuessWhoState({...state,stage:"asking",pending:null,history,questionCount:history.length,lastGuessResult:""});
 }
-async function resetAkinatorRound(){
+async function resetGuessWhoRound(){
     const state=currentRoom?.game_state;if(!state || currentPlayer!==currentRoom.host_name)return;
     localStorage.removeItem(akiSecretKey());
     const writer=state.writer,asker=state.asker;
-    await updateAkinatorState({...initialGameState("akinator"),writer,asker,stage:"secret"});
+    await updateGuessWhoState({...initialGameState("guess_who"),writer,asker,stage:"secret"});
 }
 
 // REMATCH
 async function rematch(){
     if(!currentRoom) return;
 
-    if(!["tic_tac_toe","connect_four","bingo","rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name)) return;
+    if(!["tic_tac_toe","connect_four","bingo","rps","memory_match","guess_word","quiz_battle","ludo","chess","car_race","guess_who"].includes(currentRoom.game_name)) return;
 
     const {data,error} = await supabaseClient
         .from("rooms")
         .update({
-            game_state:currentRoom.game_name==="bingo"?makeBingoStartState(players.map(p=>p.username)):currentRoom.game_name==="memory_match"?{...initialGameState("memory_match"),cards:["🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊","🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊"].sort(()=>Math.random()-.5).map((symbol,id)=>({id,symbol})),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:currentRoom.game_name==="guess_word"?makeScrambleState(1):currentRoom.game_name==="quiz_battle"?{...initialGameState("quiz_battle"),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:currentRoom.game_name==="dots_boxes"?{...initialGameState("dots_boxes"),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:initialGameState(currentRoom.game_name),
+            game_state:currentRoom.game_name==="bingo"?makeBingoStartState(players.map(p=>p.username)):currentRoom.game_name==="ludo"?makeLudoStartState(players.map(p=>p.username)):currentRoom.game_name==="car_race"?makeRaceStartState(players.map(p=>p.username)):currentRoom.game_name==="chess"?{...initialGameState("chess"),fen:new Chess().fen()}:currentRoom.game_name==="guess_who"?{...currentRoom.game_state,pending:null,history:[],winner:null,stage:"secret",questionCount:0,lastGuessResult:""}:currentRoom.game_name==="memory_match"?{...initialGameState("memory_match"),cards:["🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊","🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊"].sort(()=>Math.random()-.5).map((symbol,id)=>({id,symbol})),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:currentRoom.game_name==="guess_word"?makeScrambleState(1):currentRoom.game_name==="quiz_battle"?{...initialGameState("quiz_battle"),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:initialGameState(currentRoom.game_name),
             status:"playing"
         })
         .eq("id",currentRoom.id)
@@ -1460,8 +1518,9 @@ function setupRealtime(){
             table:"rooms",
             filter:"id=eq."+currentRoom.id
         },payload=>{
+            const previousGame=currentRoom?.game_name;
             currentRoom = payload.new;
-
+            if(previousGame!==currentRoom.game_name && currentPage==="game") renderRoom();
             if(currentRoom.status === "playing"){
                 if(currentPage === "room") renderRoom(); else renderGame();
             }else{
@@ -1506,9 +1565,19 @@ function cleanupRealtime(){
 }
 
 // BACK TO ROOM
-function backToRoom(){
+async function backToRoom(){
     if(!currentRoom) return;
+    const {data,error}=await supabaseClient.from("rooms").select("*").eq("id",currentRoom.id).single();
+    if(!error && data) currentRoom=data;
+    await refreshPlayers();
     renderRoom();
+}
+async function endGameToLobby(){
+    if(!currentRoom || currentPlayer!==currentRoom.host_name) return;
+    const reset=initialGameState(currentRoom.game_name);
+    const {data,error}=await supabaseClient.from("rooms").update({status:"waiting",game_state:reset}).eq("id",currentRoom.id).select().single();
+    if(error){console.error(error);alert("Could not return room to lobby.");return;}
+    currentRoom=data;renderRoom();
 }
 
 // LEAVE ROOM
