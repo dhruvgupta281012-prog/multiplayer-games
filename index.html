@@ -140,6 +140,25 @@ header{
 .cell:hover{border-color:var(--red)}
 .cell.x{color:#ff4c55}
 .cell.o{color:#eee}
+.connect-board{
+    display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:6px;max-width:560px;margin:20px auto;
+    padding:10px;background:#102b62;border:2px solid #244b91;
+    border-radius:13px
+}
+.connect-column{
+    display:grid;grid-template-rows:repeat(6,1fr);gap:6px;
+    border:0;background:transparent;padding:0;min-width:0
+}
+.connect-disc{
+    width:100%;aspect-ratio:1;border-radius:50%;
+    background:#080d18;border:2px solid #31518a;
+    box-shadow:inset 0 2px 5px #0008
+}
+.connect-disc.red{background:#ed303b;border-color:#ff7a80}
+.connect-disc.yellow{background:#f2c94c;border-color:#ffe38b}
+.connect-column:disabled{cursor:not-allowed;opacity:.85}
+.connect-column:not(:disabled):hover .connect-disc.empty{border-color:#fff}
 .game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 @media(max-width:700px){
@@ -314,6 +333,7 @@ footer{text-align:center;color:#666;font-size:11px;padding:25px}
         <div class="panel game-area">
             <div class="game-status" id="gameStatus">Waiting for players...</div>
             <div class="board" id="ticTacToeBoard"></div>
+            <div class="connect-board" id="connectFourBoard" style="display:none"></div>
             <div class="game-actions">
                 <button class="secondary" onclick="rematch()">REMATCH</button>
                 <button class="secondary" onclick="backToRoom()">ROOM LOBBY</button>
@@ -355,7 +375,7 @@ const games = [
     {id:"quiz_battle",name:"Quiz Battle",players:"2–4 Players"},
     {id:"guess_who",name:"Guess Who?",players:"2 Players"},
     {id:"bingo",name:"Bingo",players:"2–4 Players"},
-    {id:"connect_four",name:"Connect Four",players:"2 Players"},
+    {id:"connect_four",name:"Connect Four",players:"2 Players",ready:true},
     {id:"memory_match",name:"Memory Match",players:"2 Players"},
     {id:"guess_word",name:"Guess the Word",players:"2 Players"},
     {id:"dots_boxes",name:"Dots and Boxes",players:"2 Players"},
@@ -417,7 +437,15 @@ function escapeHTML(value){
     })[char]);
 }
 
-function initialGameState(){
+function initialGameState(gameId="tic_tac_toe"){
+    if(gameId === "connect_four"){
+        return {
+            board:Array(42).fill(""),
+            turn:"R",
+            winner:null,
+            draw:false
+        };
+    }
     return {
         board:["","","","","","","","",""],
         turn:"X",
@@ -652,8 +680,8 @@ function renderRoom(){
     const selected = games.find(g=>g.id===currentRoom.game_name);
     document.getElementById("gameNotice").textContent =
         selected && selected.ready
-        ? "Tic Tac Toe is ready to play."
-        : "This game is coming soon. Select Tic Tac Toe to play right now.";
+        ? selected.name+" is ready to play."
+        : "This game is coming soon. Select Tic Tac Toe or Connect Four to play right now.";
 }
 
 // SELECT GAME
@@ -672,7 +700,7 @@ async function selectGame(gameId){
         .from("rooms")
         .update({
             game_name:gameId,
-            game_state:initialGameState()
+            game_state:initialGameState(gameId)
         })
         .eq("id",currentRoom.id)
         .select()
@@ -697,8 +725,8 @@ async function startGame(){
         return;
     }
 
-    if(currentRoom.game_name !== "tic_tac_toe"){
-        alert("This game is coming soon. Select Tic Tac Toe.");
+    if(!["tic_tac_toe","connect_four"].includes(currentRoom.game_name)){
+        alert("This game is coming soon. Select Tic Tac Toe or Connect Four.");
         return;
     }
 
@@ -711,7 +739,7 @@ async function startGame(){
         .from("rooms")
         .update({
             status:"playing",
-            game_state:initialGameState()
+            game_state:initialGameState(currentRoom.game_name)
         })
         .eq("id",currentRoom.id)
         .select()
@@ -740,9 +768,16 @@ function renderGame(){
     document.getElementById("gameRoomCode").textContent = currentRoom.room_code;
 
     if(currentRoom.game_name === "tic_tac_toe"){
+        document.getElementById("ticTacToeBoard").style.display = "grid";
+        document.getElementById("connectFourBoard").style.display = "none";
         renderTicTacToe();
+    }else if(currentRoom.game_name === "connect_four"){
+        document.getElementById("ticTacToeBoard").style.display = "none";
+        document.getElementById("connectFourBoard").style.display = "grid";
+        renderConnectFour();
     }else{
         document.getElementById("ticTacToeBoard").innerHTML = "";
+        document.getElementById("connectFourBoard").innerHTML = "";
         document.getElementById("gameStatus").textContent = "This game is coming soon.";
         document.getElementById("symbolInfo").textContent = "";
     }
@@ -852,16 +887,127 @@ async function makeMove(index){
     renderGame();
 }
 
+// CONNECT FOUR
+function getConnectSymbol(){
+    if(!players.length) return null;
+    const myIndex = players.findIndex(p=>p.username===currentPlayer);
+    if(myIndex === -1) return null;
+    return myIndex === 0 ? "R" : myIndex === 1 ? "Y" : null;
+}
+
+function renderConnectFour(){
+    const state = currentRoom.game_state || initialGameState("connect_four");
+    const board = Array.isArray(state.board) && state.board.length===42
+        ? state.board : Array(42).fill("");
+    const mySymbol = getConnectSymbol();
+    const boardElement = document.getElementById("connectFourBoard");
+    boardElement.innerHTML = "";
+
+    for(let col=0; col<7; col++){
+        const columnButton = document.createElement("button");
+        columnButton.className = "connect-column";
+        const canPlay = !!mySymbol && state.turn===mySymbol && !state.winner && !state.draw
+            && board[col] === "";
+        columnButton.disabled = !canPlay;
+        columnButton.setAttribute("aria-label","Drop disc in column "+(col+1));
+        columnButton.onclick = ()=>makeConnectMove(col);
+
+        for(let row=0; row<6; row++){
+            const disc = document.createElement("span");
+            const value = board[row*7+col];
+            disc.className = "connect-disc "+(value==="R"?"red":value==="Y"?"yellow":"empty");
+            columnButton.appendChild(disc);
+        }
+        boardElement.appendChild(columnButton);
+    }
+
+    let status = "";
+    if(state.winner){
+        const winnerIndex = state.winner==="R" ? 0 : 1;
+        status = (players[winnerIndex]?.username || (state.winner==="R"?"Red":"Yellow"))+" WINS!";
+    }else if(state.draw){
+        status = "IT'S A DRAW!";
+    }else{
+        const turnName = state.turn==="R" ? "RED" : "YELLOW";
+        status = "TURN: "+turnName;
+        if(mySymbol===state.turn) status += " — YOUR TURN";
+    }
+    document.getElementById("gameStatus").textContent = status;
+    document.getElementById("symbolInfo").textContent = mySymbol
+        ? "Your disc: "+(mySymbol==="R"?"RED":"YELLOW")
+        : "Only the first two players can play Connect Four.";
+}
+
+function checkConnectWinner(board, row, col, symbol){
+    const directions = [[0,1],[1,0],[1,1],[1,-1]];
+    for(const [dr,dc] of directions){
+        let count = 1;
+        for(const sign of [-1,1]){
+            let r=row+dr*sign, c=col+dc*sign;
+            while(r>=0 && r<6 && c>=0 && c<7 && board[r*7+c]===symbol){
+                count++;
+                r+=dr*sign;
+                c+=dc*sign;
+            }
+        }
+        if(count>=4) return true;
+    }
+    return false;
+}
+
+async function makeConnectMove(col){
+    if(!currentRoom) return;
+    const state = currentRoom.game_state || initialGameState("connect_four");
+    const mySymbol = getConnectSymbol();
+    if(!mySymbol || state.winner || state.draw || state.turn!==mySymbol) return;
+
+    const board = Array.isArray(state.board) && state.board.length===42
+        ? [...state.board] : Array(42).fill("");
+    let targetRow = -1;
+    for(let row=5; row>=0; row--){
+        if(!board[row*7+col]){
+            targetRow=row;
+            break;
+        }
+    }
+    if(targetRow===-1) return;
+
+    board[targetRow*7+col]=mySymbol;
+    const winner = checkConnectWinner(board,targetRow,col,mySymbol) ? mySymbol : null;
+    const draw = !winner && board.every(cell=>cell!=="");
+    const newState = {
+        board,
+        turn:mySymbol==="R"?"Y":"R",
+        winner,
+        draw
+    };
+
+    const {data,error} = await supabaseClient
+        .from("rooms")
+        .update({game_state:newState})
+        .eq("id",currentRoom.id)
+        .select()
+        .single();
+
+    if(error){
+        console.error(error);
+        alert("Move save nahi hui. Try again.");
+        return;
+    }
+    currentRoom=data;
+    renderGame();
+}
+
 // REMATCH
 async function rematch(){
     if(!currentRoom) return;
 
-    if(currentRoom.game_name !== "tic_tac_toe") return;
+    if(!["tic_tac_toe","connect_four"].includes(currentRoom.game_name)) return;
 
     const {data,error} = await supabaseClient
         .from("rooms")
         .update({
-            game_state:initialGameState(),
+            game_state:initialGameState(currentRoom.game_name),
             status:"playing"
         })
         .eq("id",currentRoom.id)
