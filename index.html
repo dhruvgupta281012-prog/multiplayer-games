@@ -159,6 +159,14 @@ header{
 .connect-disc.yellow{background:#f2c94c;border-color:#ffe38b}
 .connect-column:disabled{cursor:not-allowed;opacity:.85}
 .connect-column:not(:disabled):hover .connect-disc.empty{border-color:#fff}
+.akinator-card{max-width:560px;margin:22px auto;text-align:center;background:#101010;border:1px solid #303030;border-radius:14px;padding:28px}
+.akinator-kicker{font-size:11px;color:#ff6269;letter-spacing:2px;font-weight:800}
+.akinator-question{font-size:clamp(22px,4vw,32px);line-height:1.25;margin:18px 0 24px}
+.akinator-answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.akinator-answers button{padding:14px 8px}
+.akinator-result{font-size:26px;font-weight:900;color:#ff6269;margin:18px 0}
+.akinator-progress{height:6px;background:#292929;border-radius:8px;overflow:hidden;margin:18px 0}
+.akinator-progress span{display:block;height:100%;background:var(--red);width:0%}
 .game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 @media(max-width:700px){
@@ -283,6 +291,8 @@ footer{text-align:center;color:#666;font-size:11px;padding:25px}
                 </div>
                 <button class="primary full" style="margin-top:17px"
                         id="startButton" onclick="startGame()">START GAME</button>
+                <button class="secondary full" id="resumeGameButton" style="margin-top:10px;display:none"
+                        onclick="renderGame()">RETURN TO GAME</button>
                 <p class="muted small" id="hostHint" style="margin-top:10px">
                     Only the room host can start the game.
                 </p>
@@ -334,6 +344,19 @@ footer{text-align:center;color:#666;font-size:11px;padding:25px}
             <div class="game-status" id="gameStatus">Waiting for players...</div>
             <div class="board" id="ticTacToeBoard"></div>
             <div class="connect-board" id="connectFourBoard" style="display:none"></div>
+            <div class="akinator-card" id="akinatorArea" style="display:none">
+                <div class="akinator-kicker">PLAYTOGETHER AKINATOR</div>
+                <div class="akinator-progress"><span id="akinatorProgress"></span></div>
+                <div class="muted small" id="akinatorTurn"></div>
+                <h3 class="akinator-question" id="akinatorQuestion">Think of a character.</h3>
+                <div class="akinator-answers" id="akinatorAnswers">
+                    <button class="primary" onclick="answerAkinator('yes')">YES</button>
+                    <button class="secondary" onclick="answerAkinator('no')">NO</button>
+                    <button class="secondary" onclick="answerAkinator('unknown')">DON'T KNOW</button>
+                </div>
+                <div class="akinator-result" id="akinatorResult" style="display:none"></div>
+                <p class="muted small" id="akinatorHelp" style="margin-top:16px">One player thinks of a character. Take turns answering honestly.</p>
+            </div>
             <div class="game-actions">
                 <button class="secondary" onclick="rematch()">REMATCH</button>
                 <button class="secondary" onclick="backToRoom()">ROOM LOBBY</button>
@@ -376,6 +399,7 @@ const games = [
     {id:"guess_who",name:"Guess Who?",players:"2 Players"},
     {id:"bingo",name:"Bingo",players:"2–4 Players"},
     {id:"connect_four",name:"Connect Four",players:"2 Players",ready:true},
+    {id:"akinator",name:"Akinator",players:"2–4 Players",ready:true},
     {id:"memory_match",name:"Memory Match",players:"2 Players"},
     {id:"guess_word",name:"Guess the Word",players:"2 Players"},
     {id:"dots_boxes",name:"Dots and Boxes",players:"2 Players"},
@@ -445,6 +469,9 @@ function initialGameState(gameId="tic_tac_toe"){
             winner:null,
             draw:false
         };
+    }
+    if(gameId === "akinator"){
+        return {candidates:AKINATOR_CHARACTERS.map(c=>c.id),asked:[],turnIndex:0,finished:false,answerLog:[]};
     }
     return {
         board:["","","","","","","","",""],
@@ -645,15 +672,15 @@ async function refreshPlayers(){
         list.appendChild(div);
     });
 
-    if(currentPage === "room") renderRoom();
+    if(currentPage === "room") renderRoom(true);
     if(currentPage === "game") renderGame();
 }
 
 // ROOM LOBBY DISPLAY
-function renderRoom(){
+function renderRoom(forceLobby=false){
     if(!currentRoom) return;
 
-    if(currentRoom.status === "playing"){
+    if(currentRoom.status === "playing" && !forceLobby){
         renderGame();
         return;
     }
@@ -663,6 +690,7 @@ function renderRoom(){
     document.getElementById("roomCodeDisplay").textContent = currentRoom.room_code;
 
     const isHost = currentPlayer === currentRoom.host_name;
+    document.getElementById("resumeGameButton").style.display = currentRoom.status === "playing" ? "block" : "none";
     document.getElementById("startButton").disabled = !isHost;
     document.getElementById("startButton").style.opacity = isHost ? "1" : ".5";
     document.getElementById("hostHint").textContent = isHost
@@ -681,7 +709,7 @@ function renderRoom(){
     document.getElementById("gameNotice").textContent =
         selected && selected.ready
         ? selected.name+" is ready to play."
-        : "This game is coming soon. Select Tic Tac Toe or Connect Four to play right now.";
+        : "This game is coming soon. Select Tic Tac Toe, Connect Four or Akinator to play right now.";
 }
 
 // SELECT GAME
@@ -725,8 +753,8 @@ async function startGame(){
         return;
     }
 
-    if(!["tic_tac_toe","connect_four"].includes(currentRoom.game_name)){
-        alert("This game is coming soon. Select Tic Tac Toe or Connect Four.");
+    if(!["tic_tac_toe","connect_four","akinator"].includes(currentRoom.game_name)){
+        alert("This game is coming soon. Select Tic Tac Toe, Connect Four or Akinator.");
         return;
     }
 
@@ -767,14 +795,19 @@ function renderGame(){
 
     document.getElementById("gameRoomCode").textContent = currentRoom.room_code;
 
+    document.getElementById("ticTacToeBoard").style.display = "none";
+    document.getElementById("connectFourBoard").style.display = "none";
+    document.getElementById("akinatorArea").style.display = "none";
+
     if(currentRoom.game_name === "tic_tac_toe"){
         document.getElementById("ticTacToeBoard").style.display = "grid";
-        document.getElementById("connectFourBoard").style.display = "none";
         renderTicTacToe();
     }else if(currentRoom.game_name === "connect_four"){
-        document.getElementById("ticTacToeBoard").style.display = "none";
         document.getElementById("connectFourBoard").style.display = "grid";
         renderConnectFour();
+    }else if(currentRoom.game_name === "akinator"){
+        document.getElementById("akinatorArea").style.display = "block";
+        renderAkinator();
     }else{
         document.getElementById("ticTacToeBoard").innerHTML = "";
         document.getElementById("connectFourBoard").innerHTML = "";
@@ -998,11 +1031,142 @@ async function makeConnectMove(col){
     renderGame();
 }
 
+// AKINATOR - shared, turn-based character guessing
+const AKINATOR_QUESTIONS = [
+    {key:"real",text:"Is your character a real person?"},
+    {key:"animated",text:"Is your character from an animated show or game?"},
+    {key:"animal",text:"Is your character an animal or creature?"},
+    {key:"superhero",text:"Is your character a superhero?"},
+    {key:"magic",text:"Does your character use magic or special powers?"},
+    {key:"mask",text:"Does your character wear a mask?"},
+    {key:"blue",text:"Is blue a main colour of your character?"},
+    {key:"red",text:"Is red a main colour of your character's outfit?"},
+    {key:"sports",text:"Is your character famous for playing sports?"},
+    {key:"youtube",text:"Is your character a YouTuber or online creator?"},
+    {key:"gamer",text:"Is your character mainly known for gaming?"},
+    {key:"japan",text:"Did your character originate in Japan?"},
+    {key:"student",text:"Is your character a student or young learner?"},
+    {key:"male",text:"Is your character male?"}
+];
+
+const AKINATOR_CHARACTERS = [
+    {id:"spiderman",name:"Spider-Man",real:false,animated:true,animal:false,superhero:true,magic:false,mask:true,blue:true,red:true,sports:false,youtube:false,gamer:false,japan:false,student:true,male:true},
+    {id:"batman",name:"Batman",real:false,animated:true,animal:false,superhero:true,magic:false,mask:true,blue:false,red:false,sports:false,youtube:false,gamer:false,japan:false,student:false,male:true},
+    {id:"ironman",name:"Iron Man",real:false,animated:true,animal:false,superhero:true,magic:false,mask:true,blue:false,red:true,sports:false,youtube:false,gamer:false,japan:false,student:false,male:true},
+    {id:"elsa",name:"Elsa",real:false,animated:true,animal:false,superhero:false,magic:true,mask:false,blue:true,red:false,sports:false,youtube:false,gamer:false,japan:false,student:false,male:false},
+    {id:"harry",name:"Harry Potter",real:false,animated:false,animal:false,superhero:false,magic:true,mask:false,blue:false,red:false,sports:false,youtube:false,gamer:false,japan:false,student:true,male:true},
+    {id:"naruto",name:"Naruto",real:false,animated:true,animal:false,superhero:false,magic:true,mask:false,blue:false,red:false,sports:false,youtube:false,gamer:false,japan:true,student:true,male:true},
+    {id:"doraemon",name:"Doraemon",real:false,animated:true,animal:false,superhero:false,magic:true,mask:false,blue:true,red:false,sports:false,youtube:false,gamer:false,japan:true,student:false,male:true},
+    {id:"shinchan",name:"Shinchan",real:false,animated:true,animal:false,superhero:false,magic:false,mask:false,blue:false,red:true,sports:false,youtube:false,gamer:false,japan:true,student:true,male:true},
+    {id:"pikachu",name:"Pikachu",real:false,animated:true,animal:true,superhero:false,magic:true,mask:false,blue:false,red:false,sports:false,youtube:false,gamer:false,japan:true,student:false,male:false},
+    {id:"sonic",name:"Sonic",real:false,animated:true,animal:true,superhero:false,magic:true,mask:false,blue:true,red:false,sports:false,youtube:false,gamer:false,japan:true,student:false,male:true},
+    {id:"mario",name:"Mario",real:false,animated:true,animal:false,superhero:false,magic:false,mask:false,blue:false,red:true,sports:false,youtube:false,gamer:true,japan:true,student:false,male:true},
+    {id:"mrbean",name:"Mr Bean",real:false,animated:false,animal:false,superhero:false,magic:false,mask:false,blue:false,red:false,sports:false,youtube:false,gamer:false,japan:false,student:false,male:true},
+    {id:"virat",name:"Virat Kohli",real:true,animated:false,animal:false,superhero:false,magic:false,mask:false,blue:false,red:false,sports:true,youtube:false,gamer:false,japan:false,student:false,male:true},
+    {id:"ronaldo",name:"Cristiano Ronaldo",real:true,animated:false,animal:false,superhero:false,magic:false,mask:false,blue:false,red:false,sports:true,youtube:false,gamer:false,japan:false,student:false,male:true},
+    {id:"mythpat",name:"Mythpat",real:true,animated:false,animal:false,superhero:false,magic:false,mask:false,blue:false,red:false,sports:false,youtube:true,gamer:true,japan:false,student:false,male:true},
+    {id:"carry",name:"CarryMinati",real:true,animated:false,animal:false,superhero:false,magic:false,mask:false,blue:false,red:false,sports:false,youtube:true,gamer:false,japan:false,student:false,male:true}
+];
+
+function getAkinatorCandidates(state){
+    const ids = Array.isArray(state.candidates) ? state.candidates : AKINATOR_CHARACTERS.map(c=>c.id);
+    return AKINATOR_CHARACTERS.filter(c=>ids.includes(c.id));
+}
+
+function chooseAkinatorQuestion(candidates,asked){
+    const available = AKINATOR_QUESTIONS.filter(q=>!asked.includes(q.key));
+    if(!available.length || candidates.length<=1) return null;
+    return available.map(q=>{
+        const yesCount = candidates.filter(c=>c[q.key]===true).length;
+        return {question:q,score:Math.abs(candidates.length/2-yesCount)};
+    }).sort((a,b)=>a.score-b.score)[0].question;
+}
+
+function renderAkinator(){
+    const state = currentRoom.game_state || initialGameState("akinator");
+    const candidates = getAkinatorCandidates(state);
+    const myIndex = players.findIndex(p=>p.username===currentPlayer);
+    const turnIndex = (state.turnIndex||0) % Math.max(players.length,1);
+    const isMyTurn = myIndex===turnIndex;
+    const question = chooseAkinatorQuestion(candidates,state.asked||[]);
+    const questionEl = document.getElementById("akinatorQuestion");
+    const answersEl = document.getElementById("akinatorAnswers");
+    const resultEl = document.getElementById("akinatorResult");
+    const progressEl = document.getElementById("akinatorProgress");
+    const turnEl = document.getElementById("akinatorTurn");
+    const finished = !!state.finished || !question || candidates.length===0;
+
+    progressEl.style.width = Math.min(100,((state.asked||[]).length/AKINATOR_QUESTIONS.length)*100)+"%";
+    answersEl.style.display = finished ? "none" : "grid";
+    resultEl.style.display = finished ? "block" : "none";
+
+    if(finished){
+        if(candidates.length===1){
+            questionEl.textContent="I guessed it!";
+            resultEl.textContent="Is it "+candidates[0].name+"?";
+        }else if(candidates.length>1){
+            questionEl.textContent="My best guesses are:";
+            resultEl.textContent=candidates.slice(0,3).map(c=>c.name).join(" / ");
+        }else{
+            questionEl.textContent="I couldn't find a match.";
+            resultEl.textContent="Try again with a different character.";
+        }
+        document.getElementById("akinatorHelp").textContent="Host can press REMATCH to start a new round.";
+        turnEl.textContent="ROUND COMPLETE";
+    }else{
+        questionEl.textContent=question.text;
+        const whoseTurn=players[turnIndex]?.username || "Player";
+        turnEl.textContent=isMyTurn ? "YOUR TURN TO ANSWER" : "WAITING FOR "+whoseTurn.toUpperCase();
+        answersEl.querySelectorAll("button").forEach(button=>button.disabled=!isMyTurn);
+        document.getElementById("akinatorHelp").textContent="Think of a character from the list and answer honestly. Players take turns.";
+    }
+    document.getElementById("gameStatus").textContent=finished?"AKINATOR HAS A GUESS":"QUESTION "+((state.asked||[]).length+1);
+    document.getElementById("symbolInfo").textContent=candidates.length+" possible character"+(candidates.length===1?"":"s")+" left";
+}
+
+async function answerAkinator(answer){
+    if(!currentRoom || currentRoom.game_name!=="akinator") return;
+    const state=currentRoom.game_state || initialGameState("akinator");
+    const myIndex=players.findIndex(p=>p.username===currentPlayer);
+    const turnIndex=(state.turnIndex||0)%Math.max(players.length,1);
+    if(myIndex!==turnIndex || state.finished) return;
+
+    const candidates=getAkinatorCandidates(state);
+    const question=chooseAkinatorQuestion(candidates,state.asked||[]);
+    if(!question) return;
+
+    let nextCandidates=candidates;
+    if(answer==="yes") nextCandidates=candidates.filter(c=>c[question.key]===true);
+    if(answer==="no") nextCandidates=candidates.filter(c=>c[question.key]===false);
+    const asked=[...(state.asked||[]),question.key];
+    const nextQuestion=chooseAkinatorQuestion(nextCandidates,asked);
+    const finished=nextCandidates.length<=1 || !nextQuestion || nextCandidates.length===0;
+    const newState={
+        candidates:nextCandidates.map(c=>c.id),
+        asked,
+        turnIndex:(turnIndex+1)%Math.max(players.length,1),
+        finished,
+        answerLog:[...(state.answerLog||[]),{question:question.text,answer}]
+    };
+
+    const {data,error}=await supabaseClient.from("rooms")
+        .update({game_state:newState})
+        .eq("id",currentRoom.id)
+        .select().single();
+    if(error){
+        console.error(error);
+        alert("Answer save nahi hua. Please try again.");
+        return;
+    }
+    currentRoom=data;
+    renderGame();
+}
+
 // REMATCH
 async function rematch(){
     if(!currentRoom) return;
 
-    if(!["tic_tac_toe","connect_four"].includes(currentRoom.game_name)) return;
+    if(!["tic_tac_toe","connect_four","akinator"].includes(currentRoom.game_name)) return;
 
     const {data,error} = await supabaseClient
         .from("rooms")
@@ -1112,7 +1276,9 @@ function setupRealtime(){
         },payload=>{
             currentRoom = payload.new;
 
-            if(currentRoom.status === "playing"){
+            if(currentPage === "room"){
+                renderRoom(true);
+            }else if(currentRoom.status === "playing"){
                 renderGame();
             }else{
                 renderRoom();
@@ -1158,7 +1324,8 @@ function cleanupRealtime(){
 // BACK TO ROOM
 function backToRoom(){
     if(!currentRoom) return;
-    renderRoom();
+    // Show the lobby locally without changing the shared game status/state.
+    renderRoom(true);
 }
 
 // LEAVE ROOM
