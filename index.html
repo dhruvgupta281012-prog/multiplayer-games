@@ -1,132 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PlayTogether | Multiplayer Games</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:#080808;color:#fff;font-family:Arial,sans-serif}
-header{height:75px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;background:#0b0b0b;border-bottom:1px solid #252525;position:sticky;top:0;z-index:10}
-.logo{font-size:23px;font-weight:900;letter-spacing:1px}
-.logo span,.red{color:#ed1c24}
-nav a{color:#ddd;text-decoration:none;margin-left:22px;font-size:14px}
-nav a:hover{color:#ed1c24}
-.hero{min-height:470px;padding:90px 7%;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 80% 50%,#401010 0%,transparent 45%),linear-gradient(120deg,#080808,#151010)}
-.tag{color:#ed1c24;font-size:13px;font-weight:bold;letter-spacing:3px;margin-bottom:20px}
-.hero h1{font-size:clamp(42px,7vw,76px);line-height:1.05}
-.hero p{color:#aaa;margin-top:20px;line-height:1.7;max-width:520px}
-.btn{display:inline-block;padding:14px 24px;background:#ed1c24;color:white;border:1px solid #ed1c24;border-radius:5px;font-weight:bold;cursor:pointer;text-decoration:none;margin-top:22px}
-.btn:hover{background:#c9141b}
-.btn-outline{background:transparent;border-color:#555;margin-left:10px}
-button:disabled{opacity:.5;cursor:not-allowed}
-section{padding:70px 7%}
-.section-title{font-size:32px;margin-bottom:12px}
-.section-subtitle{color:#888;margin-bottom:30px}
-.games-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.game-card{background:#141414;border:1px solid #292929;border-radius:9px;overflow:hidden;transition:.25s}
-.game-card:hover{transform:translateY(-5px);border-color:#ed1c24}
-.game-art{height:125px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#251010,#111)}
-.game-info{padding:17px}
-.game-info h3{font-size:16px;margin-bottom:8px}
-.game-info p{font-size:12px;color:#999}
-.game-status{display:inline-block;margin-top:13px;color:#ed1c24;font-size:11px;font-weight:bold;letter-spacing:1px}
-.rooms{background:#111}
-.room-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
-.room-box{padding:28px;background:#191919;border:1px solid #333;border-radius:10px}
-.room-box h3{font-size:22px;margin-bottom:12px}
-.room-box p{color:#999;line-height:1.6;font-size:14px}
-.field{width:100%;padding:14px;margin-top:17px;background:#0b0b0b;border:1px solid #444;border-radius:5px;color:white;font-size:15px;outline:none}
-.field:focus{border-color:#ed1c24}
-.room-box button{width:100%;margin-top:15px}
-.note{font-size:12px;color:#888;margin-top:15px}
-#message{margin-top:20px;padding:16px;border-radius:5px;background:#191919;color:#ddd;display:none;line-height:1.7;overflow-wrap:anywhere}
-#message a{color:#ed1c24}
-#message .room-code{font-size:25px;font-weight:bold;letter-spacing:5px;color:#ed1c24}
-.about{text-align:center}
-.about p{color:#999;max-width:550px;margin:15px auto;line-height:1.8}
-footer{padding:25px;text-align:center;border-top:1px solid #252525;color:#777;font-size:13px}
-@media(max-width:850px){.games-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){
-header{padding:0 5%;height:65px}
-.logo{font-size:17px}
-nav a{margin-left:9px;font-size:11px}
-.hero{padding:70px 6%}
-section{padding:50px 6%}
-.games-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.game-art{height:100px}
-.game-info{padding:12px}
-.game-info h3{font-size:14px}
-.room-grid{grid-template-columns:1fr}
-}
-</style>
-</head>
-
-<body>
-
-<header>
-<div class="logo">PLAY<span>TOGETHER</span></div>
-<nav>
-<a href="#home">Home</a>
-<a href="#games">Games</a>
-<a href="#rooms">Rooms</a>
-<a href="#about">About</a>
-</nav>
-</header>
-
-<section class="hero" id="home">
-<div class="tag">MULTIPLAYER GAMING PLATFORM</div>
-<h1>PLAY WITH<br>YOUR <span class="red">FRIENDS.</span></h1>
-<p>12 exciting multiplayer games. Create a room, invite your friends and play together online.</p>
-<div>
-<a href="#games" class="btn">EXPLORE GAMES</a>
-<a href="#rooms" class="btn btn-outline">PLAY WITH FRIENDS</a>
-</div>
-</section>
-
-<section id="games">
-<h2 class="section-title">OUR <span class="red">GAMES</span></h2>
-<p class="section-subtitle">Choose your game and challenge your friends.</p>
-<div class="games-grid" id="gamesGrid"></div>
-</section>
-
-<section class="rooms" id="rooms">
-<h2 class="section-title">PLAY <span class="red">TOGETHER</span></h2>
-<p class="section-subtitle">Create a room or join your friend's room.</p>
-
-<div class="room-grid">
-<div class="room-box">
-<h3>Create Room</h3>
-<p>Enter your username and create a private multiplayer room.</p>
-<input class="field" id="createName" placeholder="Enter your username" maxlength="20">
-<button class="btn" id="createButton" onclick="createRoom()">CREATE ROOM</button>
-</div>
-
-<div class="room-box">
-<h3>Join Room</h3>
-<p>Enter your username and the room code shared by your friend.</p>
-<input class="field" id="joinName" placeholder="Enter your username" maxlength="20">
-<input class="field" id="roomCode" placeholder="Enter room code" maxlength="6">
-<button class="btn" id="joinButton" onclick="joinRoom()">JOIN ROOM</button>
-</div>
-</div>
-
-<div id="message" role="status" aria-live="polite"></div>
-<p class="note">Rooms support up to 4 players. Games are being developed separately.</p>
-</section>
-
-<section class="about" id="about">
-<h2 class="section-title">ABOUT <span class="red">US</span></h2>
-<p>A place where friends can compete, think, race and have fun together. Choose a game and challenge each other.</p>
-</section>
-
-<footer>© 2026 PlayTogether. All Rights Reserved.</footer>
-
-<script>
 const SUPABASE_URL = "https://ycjbdiejprlwkyxdwpjr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_pi6_oOAfIo0V8C8s79Zkeg_P4JA-i21";
 
@@ -165,59 +37,37 @@ games.forEach((game,index)=>{
     grid.appendChild(card);
 });
 
-function showMessage(text){
+let currentRoom = null;
+let currentPlayer = null;
+let isHost = false;
+let roomChannel = null;
+let playersChannel = null;
+
+function showMessage(message){
     const box = document.getElementById("message");
     box.style.display = "block";
-    box.textContent = text;
-}
-
-function showRoomResult(title, roomCode, username){
-    const box = document.getElementById("message");
-    const inviteURL = new URL(window.location.href);
-    inviteURL.searchParams.set("room", roomCode);
-
-    box.style.display = "block";
-    box.replaceChildren();
-
-    const heading = document.createElement("strong");
-    heading.textContent = title;
-
-    const codeLabel = document.createElement("p");
-    codeLabel.textContent = "ROOM CODE";
-
-    const code = document.createElement("div");
-    code.className = "room-code";
-    code.textContent = roomCode;
-
-    const player = document.createElement("p");
-    player.textContent = "Player: " + username;
-
-    const inviteLabel = document.createElement("p");
-    inviteLabel.textContent = "Share this invite link with your friend:";
-
-    const link = document.createElement("a");
-    link.href = inviteURL.toString();
-    link.textContent = inviteURL.toString();
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-
-    box.append(heading, codeLabel, code, player, inviteLabel, link);
-}
-
-function setLoading(buttonId, loading, originalText){
-    const button = document.getElementById(buttonId);
-    button.disabled = loading;
-    button.textContent = loading ? "PLEASE WAIT..." : originalText;
+    box.textContent = message;
 }
 
 function generateRoomCode(){
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const randomValues = new Uint32Array(6);
-    crypto.getRandomValues(randomValues);
+    const values = new Uint32Array(6);
+    crypto.getRandomValues(values);
 
-    return Array.from(randomValues, value =>
-        chars[value % chars.length]
-    ).join("");
+    return Array.from(values, v => chars[v % chars.length]).join("");
+}
+
+function setLoading(id,loading,normalText){
+    const button = document.getElementById(id);
+    button.disabled = loading;
+    button.textContent = loading ? "PLEASE WAIT..." : normalText;
+}
+
+function makeElement(tag,text,className){
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if(className) element.className = className;
+    return element;
 }
 
 async function createRoom(){
@@ -228,25 +78,24 @@ async function createRoom(){
         return;
     }
 
-    setLoading("createButton", true, "CREATE ROOM");
+    setLoading("createButton",true,"CREATE ROOM");
 
     try{
         let room = null;
         let lastError = null;
 
-        // Retry if a randomly generated room code already exists.
-        for(let attempt = 0; attempt < 5; attempt++){
-            const roomCode = generateRoomCode();
+        for(let i=0;i<5;i++){
+            const code = generateRoomCode();
 
             const result = await supabaseClient
                 .from("rooms")
                 .insert({
-                    room_code: roomCode,
-                    host_name: name,
-                    status: "waiting",
-                    max_players: 4
+                    room_code:code,
+                    host_name:name,
+                    status:"waiting",
+                    max_players:4
                 })
-                .select("id, room_code, host_name, status, max_players")
+                .select()
                 .single();
 
             if(!result.error){
@@ -261,37 +110,24 @@ async function createRoom(){
             }
         }
 
-        if(!room){
-            throw lastError || new Error("Could not create a room.");
-        }
+        if(!room) throw lastError || new Error("Room creation failed.");
 
         const playerResult = await supabaseClient
             .from("room_players")
             .insert({
-                room_id: room.id,
-                username: name
+                room_id:room.id,
+                username:name
             });
 
-        if(playerResult.error){
-            showRoomResult(
-                "Room created, but joining as host failed. Share this code or try joining it yourself.",
-                room.room_code,
-                name
-            );
-            throw playerResult.error;
-        }
+        if(playerResult.error) throw playerResult.error;
 
-        showRoomResult(
-            "ROOM CREATED SUCCESSFULLY!",
-            room.room_code,
-            name
-        );
+        await openLobby(room,name);
 
     }catch(error){
-        console.error("Create room error:", error);
-        showMessage("Create Room Error: " + (error.message || "Something went wrong."));
+        console.error(error);
+        showMessage("Create Room Error: " + error.message);
     }finally{
-        setLoading("createButton", false, "CREATE ROOM");
+        setLoading("createButton",false,"CREATE ROOM");
     }
 }
 
@@ -300,102 +136,282 @@ async function joinRoom(){
     const code = document.getElementById("roomCode").value.trim().toUpperCase();
 
     if(!name || !code){
-        showMessage("Please enter your username and room code.");
+        showMessage("Enter username and room code.");
         return;
     }
 
     if(!/^[A-Z0-9]{6}$/.test(code)){
-        showMessage("Room code must contain exactly 6 letters or numbers.");
+        showMessage("Room code must contain 6 characters.");
         return;
     }
 
-    setLoading("joinButton", true, "JOIN ROOM");
+    setLoading("joinButton",true,"JOIN ROOM");
 
     try{
-        const roomResult = await supabaseClient
+        const result = await supabaseClient
             .from("rooms")
-            .select("id, room_code, host_name, status, max_players")
-            .eq("room_code", code)
+            .select("*")
+            .eq("room_code",code)
             .maybeSingle();
 
-        if(roomResult.error){
-            throw roomResult.error;
-        }
+        if(result.error) throw result.error;
 
-        const room = roomResult.data;
+        const room = result.data;
 
         if(!room){
-            showMessage("Room not found. Check the room code.");
+            showMessage("Room not found. Check room code.");
             return;
         }
 
         if(room.status !== "waiting"){
-            showMessage("This room is not accepting new players.");
+            showMessage("This room is not accepting players.");
             return;
         }
 
         const playersResult = await supabaseClient
             .from("room_players")
-            .select("id, username")
-            .eq("room_id", room.id);
+            .select("*")
+            .eq("room_id",room.id);
 
-        if(playersResult.error){
-            throw playersResult.error;
-        }
+        if(playersResult.error) throw playersResult.error;
 
         const players = playersResult.data || [];
+
+        if(players.some(p => p.username.toLowerCase() === name.toLowerCase())){
+            showMessage("Username already exists in this room.");
+            return;
+        }
 
         if(players.length >= room.max_players){
             showMessage("This room is full.");
             return;
         }
 
-        const alreadyJoined = players.some(
-            player => player.username.toLowerCase() === name.toLowerCase()
-        );
-
-        if(alreadyJoined){
-            showMessage("This username is already in the room. Try another username.");
-            return;
-        }
-
         const joinResult = await supabaseClient
             .from("room_players")
             .insert({
-                room_id: room.id,
-                username: name
+                room_id:room.id,
+                username:name
             });
 
-        if(joinResult.error){
-            throw joinResult.error;
-        }
+        if(joinResult.error) throw joinResult.error;
 
-        showRoomResult(
-            "YOU JOINED THE ROOM SUCCESSFULLY!",
-            room.room_code,
-            name
-        );
+        await openLobby(room,name);
 
     }catch(error){
-        console.error("Join room error:", error);
-        showMessage("Join Room Error: " + (error.message || "Something went wrong."));
+        console.error(error);
+        showMessage("Join Room Error: " + error.message);
     }finally{
-        setLoading("joinButton", false, "JOIN ROOM");
+        setLoading("joinButton",false,"JOIN ROOM");
     }
 }
 
-// Automatically fill the room code from an invite link.
-const invitedRoom = new URLSearchParams(window.location.search).get("room");
+async function openLobby(room,username){
+    currentRoom = room;
+    currentPlayer = username;
+    isHost = room.host_name.toLowerCase() === username.toLowerCase();
 
-if(invitedRoom){
-    document.getElementById("roomCode").value =
-        invitedRoom.toUpperCase();
+    if(roomChannel) await supabaseClient.removeChannel(roomChannel);
+    if(playersChannel) await supabaseClient.removeChannel(playersChannel);
 
-    document.getElementById("rooms").scrollIntoView();
+    document.getElementById("rooms").scrollIntoView({
+        behavior:"smooth"
+    });
+
+    renderLobby([]);
+
+    await refreshPlayers();
+
+    playersChannel = supabaseClient
+        .channel("players-" + room.id)
+        .on(
+            "postgres_changes",
+            {
+                event:"*",
+                schema:"public",
+                table:"room_players",
+                filter:"room_id=eq." + room.id
+            },
+            () => refreshPlayers()
+        )
+        .subscribe();
+
+    roomChannel = supabaseClient
+        .channel("room-" + room.id)
+        .on(
+            "postgres_changes",
+            {
+                event:"UPDATE",
+                schema:"public",
+                table:"rooms",
+                filter:"id=eq." + room.id
+            },
+            payload => {
+                currentRoom = payload.new;
+                renderLobby(currentPlayers);
+            }
+        )
+        .subscribe();
 }
 
-console.log("PlayTogether connected to Supabase.");
-</script>
+let currentPlayers = [];
 
-</body>
-</html>
+async function refreshPlayers(){
+    if(!currentRoom) return;
+
+    const result = await supabaseClient
+        .from("room_players")
+        .select("id,username,joined_at")
+        .eq("room_id",currentRoom.id)
+        .order("joined_at",{ascending:true});
+
+    if(result.error){
+        console.error(result.error);
+        return;
+    }
+
+    currentPlayers = result.data || [];
+    renderLobby(currentPlayers);
+}
+
+function renderLobby(players){
+    const box = document.getElementById("message");
+    box.style.display = "block";
+    box.replaceChildren();
+
+    if(!currentRoom) return;
+
+    const title = makeElement("h2","MULTIPLAYER LOBBY");
+    title.style.color = "#ed1c24";
+
+    const codeLabel = makeElement("p","ROOM CODE");
+    codeLabel.style.marginTop = "15px";
+
+    const code = makeElement("div",currentRoom.room_code,"room-code");
+    code.style.fontSize = "27px";
+    code.style.letterSpacing = "5px";
+    code.style.fontWeight = "bold";
+
+    const inviteURL = new URL(window.location.href);
+    inviteURL.searchParams.set("room",currentRoom.room_code);
+
+    const copyButton = makeElement("button","COPY INVITE LINK","btn");
+    copyButton.onclick = async () => {
+        try{
+            await navigator.clipboard.writeText(inviteURL.toString());
+            copyButton.textContent = "COPIED!";
+        }catch(error){
+            showMessage("Copy failed. Copy the invite link manually: " + inviteURL);
+        }
+    };
+
+    const playerTitle = makeElement("h3","PLAYERS (" + players.length + "/" + currentRoom.max_players + ")");
+    playerTitle.style.marginTop = "25px";
+
+    const playerList = document.createElement("div");
+    playerList.style.marginTop = "12px";
+
+    players.forEach((player,index)=>{
+        const item = makeElement(
+            "p",
+            (index+1) + ". " + player.username +
+            (player.username.toLowerCase() === currentRoom.host_name.toLowerCase() ? " (HOST)" : "")
+        );
+
+        item.style.padding = "10px";
+        item.style.marginTop = "7px";
+        item.style.background = "#252525";
+        item.style.borderRadius = "5px";
+
+        playerList.appendChild(item);
+    });
+
+    const status = makeElement(
+        "p",
+        currentRoom.status === "playing" ? "GAME STARTED!" : "WAITING FOR HOST"
+    );
+
+    status.style.marginTop = "20px";
+    status.style.color = "#ed1c24";
+    status.style.fontWeight = "bold";
+
+    box.append(title,codeLabel,code,copyButton,playerTitle,playerList,status);
+
+    if(isHost && currentRoom.status === "waiting"){
+        const startButton = makeElement("button","START GAME","btn");
+        startButton.onclick = startGame;
+        box.appendChild(startButton);
+    }
+
+    const leaveButton = makeElement("button","LEAVE ROOM","btn");
+    leaveButton.style.background = "#333";
+    leaveButton.style.borderColor = "#555";
+    leaveButton.style.marginLeft = "10px";
+    leaveButton.onclick = leaveRoom;
+    box.appendChild(leaveButton);
+
+    if(currentRoom.status === "playing"){
+        const coming = makeElement("p","Game screen is under development.");
+        coming.style.marginTop = "15px";
+        box.appendChild(coming);
+    }
+}
+
+async function startGame(){
+    if(!currentRoom || !isHost) return;
+
+    try{
+        const result = await supabaseClient
+            .from("rooms")
+            .update({status:"playing"})
+            .eq("id",currentRoom.id)
+            .eq("host_name",currentPlayer)
+            .select()
+            .single();
+
+        if(result.error) throw result.error;
+
+        currentRoom = result.data;
+        renderLobby(currentPlayers);
+
+    }catch(error){
+        console.error(error);
+        showMessage("Could not start game: " + error.message);
+    }
+}
+
+async function leaveRoom(){
+    if(!currentRoom || !currentPlayer) return;
+
+    try{
+        const result = await supabaseClient
+            .from("room_players")
+            .delete()
+            .eq("room_id",currentRoom.id)
+            .eq("username",currentPlayer);
+
+        if(result.error) throw result.error;
+
+        if(playersChannel) await supabaseClient.removeChannel(playersChannel);
+        if(roomChannel) await supabaseClient.removeChannel(roomChannel);
+
+        currentRoom = null;
+        currentPlayer = null;
+        isHost = false;
+        currentPlayers = [];
+
+        showMessage("You left the room successfully.");
+
+    }catch(error){
+        console.error(error);
+        showMessage("Leave Room Error: " + error.message);
+    }
+}
+
+const invitedRoom = new URLSearchParams(location.search).get("room");
+
+if(invitedRoom){
+    document.getElementById("roomCode").value = invitedRoom.toUpperCase();
+}
+
+console.log("PlayTogether lobby system loaded.");
