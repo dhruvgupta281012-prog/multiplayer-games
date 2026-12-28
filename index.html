@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplayer Games | Play Together</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080808;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #252525;
+    background: #0b0b0b;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: #ed1c24;
+}
+
+nav a {
+    color: #ddd;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: #ed1c24;
+}
+
+.hero {
+    min-height: 480px;
+    padding: 100px 7%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 80% 50%, #401010 0%, transparent 45%),
+      linear-gradient(120deg, #080808, #151010);
+}
+
+.tag {
+    color: #ed1c24;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.05;
+    max-width: 750px;
+}
+
+.hero h1 span {
+    color: #ed1c24;
+}
+
+.hero p {
+    color: #aaa;
+    margin-top: 20px;
+    line-height: 1.7;
+    max-width: 500px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 25px;
+    background: #ed1c24;
+    color: white;
+    border: 1px solid #ed1c24;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 28px;
+}
+
+.btn:hover {
+    background: #c9141b;
+}
+
+.btn-outline {
+    background: transparent;
+    border-color: #555;
+    margin-left: 10px;
+}
+
+.btn-outline:hover {
+    border-color: #ed1c24;
+    background: #1a0808;
+}
+
+section {
+    padding: 75px 7%;
+}
+
+.section-title {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.section-title span {
+    color: #ed1c24;
+}
+
+.section-subtitle {
+    color: #888;
+    margin-bottom: 35px;
+}
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.game-card {
+    background: #141414;
+    border: 1px solid #292929;
+    border-radius: 9px;
+    overflow: hidden;
+    transition: 0.25s;
+}
+
+.game-card:hover {
+    transform: translateY(-5px);
+    border-color: #ed1c24;
+}
+
+.game-art {
+    height: 135px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    background: linear-gradient(135deg, #251010, #111);
+}
+
+.game-info {
+    padding: 18px;
+}
+
+.game-info h3 {
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.game-info p {
+    font-size: 12px;
+    color: #999;
+}
+
+.game-status {
+    display: inline-block;
+    margin-top: 15px;
+    color: #ed1c24;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.rooms {
+    background: #111;
+    text-align: center;
+}
+
+.room-box {
+    max-width: 650px;
+    margin: 30px auto 0;
+    padding: 35px;
+    background: #191919;
+    border: 1px solid #333;
+    border-radius: 10px;
+}
+
+.room-box p {
+    color: #aaa;
+    line-height: 1.7;
+}
+
+.room-actions {
+    margin-top: 10px;
+}
+
+.about {
+    text-align: center;
+}
+
+.about p {
+    color: #999;
+    max-width: 550px;
+    margin: 15px auto;
+    line-height: 1.8;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    border-top: 1px solid #252525;
+    color: #777;
+    font-size: 13px;
+}
+
+@media(max-width: 900px) {
+    .games-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 0 5%;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    nav a {
+        margin-left: 10px;
+        font-size: 12px;
+    }
+
+    .hero {
+        padding: 75px 6%;
+    }
+
+    section {
+        padding: 55px 6%;
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .game-art {
+        height: 105px;
+    }
+
+    .game-info {
+        padding: 13px;
+    }
+
+    .game-info h3 {
+        font-size: 14px;
+    }
+
+    .room-box {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PLAY<span>TOGETHER</span></div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#games">Games</a>
+        <a href="#rooms">Rooms</a>
+        <a href="#about">About</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <div class="tag">MULTIPLAYER GAMING PLATFORM</div>
+
+    <h1>PLAY WITH<br>YOUR <span>FRIENDS.</span></h1>
+
+    <p>
+        12 exciting multiplayer games.
+        Create a room, invite your friends
+        and play together online.
+    </p>
+
+    <a href="#games" class="btn">EXPLORE GAMES</a>
+    <a href="#rooms" class="btn btn-outline">PLAY WITH FRIENDS</a>
+</section>
+
+<section id="games">
+    <h2 class="section-title">OUR <span>GAMES</span></h2>
+    <p class="section-subtitle">Choose your game and challenge your friends.</p>
+
+    <div class="games-grid" id="gamesGrid"></div>
+</section>
+
+<section class="rooms" id="rooms">
+    <h2 class="section-title">PLAY <span>TOGETHER</span></h2>
+    <div class="room-box">
+        <p>
+            Create your own private room or join your friend's room
+            using a room code or invite link.
+        </p>
+
+        <div class="room-actions">
+            <button class="btn" onclick="roomMessage()">CREATE ROOM</button>
+            <button class="btn btn-outline" onclick="roomMessage()">JOIN ROOM</button>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="about">
+    <h2 class="section-title">ABOUT <span>US</span></h2>
+    <p>
+        A place where friends can compete, think, race
+        and have fun together. Choose a game and play as a team
+        or challenge each other.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    © 2026 PlayTogether. All Rights Reserved.
+</footer>
+
+<script>
+const games = [
+    ["Tic Tac Toe", "2 Players", "❎"],
+    ["Ludo", "2–4 Players", "🎲"],
+    ["Chess", "2 Players", "♟️"],
+    ["Rock Paper Scissors", "2 Players", "✊"],
+    ["Quiz Battle", "2–4 Players", "❓"],
+    ["Guess Who?", "2 Players", "🧞"],
+    ["Bingo", "2–4 Players", "🎯"],
+    ["Connect Four", "2 Players", "🔴"],
+    ["Memory Match", "2 Players", "🃏"],
+    ["Guess the Word", "2 Players · 5 Attempts", "🔤"],
+    ["Dots and Boxes", "2 Players", "▦"],
+    ["Car Race", "2–4 Players", "🏎️"]
+];
+
+const grid = document.getElementById("gamesGrid");
+
+games.forEach((game, index) => {
+    const card = document.createElement("div");
+    card.className = "game-card";
+
+    card.innerHTML = `
+        <div class="game-art">${game[2]}</div>
+        <div class="game-info">
+            <h3>${index + 1}. ${game[0]}</h3>
+            <p>${game[1]}</p>
+            <span class="game-status">COMING SOON</span>
+        </div>
+    `;
+
+    grid.appendChild(card);
+});
+
+function roomMessage() {
+    alert("Room system will be activated after multiplayer backend setup.");
+}
+</script>
+
+</body>
+</html>
