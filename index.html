@@ -171,44 +171,37 @@ footer{text-align:center;color:#666;font-size:11px;padding:25px}
     .hero{padding:35px 0 20px}
 }
 
-/* COLORFUL ARCADE THEME */
-:root{--red:#ff5b7f;--panel:#ffffff;--muted:#5b6480;--ink:#202044}
-body{background:radial-gradient(circle at 12% 8%,#ffe6a8 0,transparent 25%),radial-gradient(circle at 88% 15%,#d8c6ff 0,transparent 27%),linear-gradient(135deg,#f4f2ff,#e6faff 55%,#fff0e6);color:#242344}
-header{background:linear-gradient(100deg,#6b4eff,#8b5cf6 48%,#ff6b9a);border:0;box-shadow:0 5px 25px #6550d533}
-.logo{color:white}.logo span{color:#ffe66d}.header-tag{color:#fff;opacity:.9}
-.hero h1{color:#29234e}.hero h1 span{background:linear-gradient(90deg,#ff5c8a,#7b61ff,#00b8c8);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#646987}
-.action-card,.form-card,.panel{background:#ffffffed;color:#272448;border:1px solid #ffffff;box-shadow:0 12px 35px #6550a51a}
-.action-card:hover{border-color:#8b70ff;box-shadow:0 15px 35px #8065e533}
-.action-card p,.form-card>p,.field label,.muted{color:#68708c}
-.primary{background:linear-gradient(110deg,#7055f5,#a052e8,#ff6596);color:#fff;box-shadow:0 7px 16px #8b5cf633}
-.primary:hover{filter:brightness(1.06)}
-.secondary{background:#e9e5ff;color:#5946c7}.secondary:hover{background:#dcd5ff}
-.danger{background:#ffe1e8;color:#d52d62}
-.back{color:#665d93}.back:hover{color:#392c85}
-.field input,.field select,.chat-input input{background:#f7f6ff;color:#28264b;border:1px solid #ded9ff}
-.field input:focus,.field select:focus{border-color:#8b70ff}
-.room-code{background:#fff0c9;border:1px solid #ffd66b;color:#9b6200}
-.layout .panel h3{color:#3b326e}
-.player{border-color:#eeeaff}.host-label{color:#a04be5;border-color:#e5c9ff;background:#f7eaff}
-.game-option{background:#f8f7ff;border:1px solid #e6e1ff;color:#302b59}
-.game-option:hover{border-color:#a28cff}.game-option.selected{border:2px solid #8062f5;background:#eeeaff}
-.game-option small{color:#76708f}
-.chat-box{background:#f8f7ff;border:1px solid #e8e3ff}.chat-message strong{color:#7b58e8}.chat-message.system,.chat-message.system strong{color:#d44b82}
-.notice{background:#fff6d9;border:1px solid #ffe08a;color:#916300}
-.game-status{color:#554c83}.cell{background:#f1efff;border:2px solid #d9d1ff;color:#5b4ad1}.cell.x{color:#f04f86}.cell.o{color:#16a6b8}
-.connect-board{background:#6653df;border-color:#a99aff}.connect-disc{background:#f5f3ff;border-color:#c5bbff}.connect-disc.red{background:#ff5b7f;border-color:#ff9ab0}.connect-disc.yellow{background:#ffe16b;border-color:#fff0a8}
-footer{color:#797394}
-.akinator-card{background:linear-gradient(145deg,#fff,#f5f1ff);border:2px solid #ded5ff;border-radius:18px;padding:22px;box-shadow:0 12px 28px #715be51a}
-.akinator-role{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.akinator-role .field{margin:0}.akinator-role select{width:100%;padding:12px;border-radius:10px;border:1px solid #ded9ff;background:#f7f6ff;color:#292448}
-.aki-input{width:100%;padding:14px;border-radius:11px;border:2px solid #ded9ff;background:#fff;color:#292448;margin:10px 0}
-.aki-actions{display:flex;gap:9px;flex-wrap:wrap}.aki-actions button{flex:1;min-width:120px}
-.aki-answer{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.aki-answer button{flex:1;min-width:85px}
-.aki-history{max-height:220px;overflow:auto;background:#f8f6ff;border-radius:12px;padding:12px;margin:15px 0}
-.aki-history-item{padding:10px;border-bottom:1px solid #e8e2ff;font-size:13px}.aki-history-item:last-child{border:0}
-.aki-pill{display:inline-block;border-radius:99px;padding:6px 11px;background:#eee8ff;color:#694dd1;font-size:11px;font-weight:800;margin-bottom:10px}
-.aki-secret{background:#fff1d5;border:1px dashed #ffbd55;padding:12px;border-radius:10px;color:#875300;font-size:13px}
-@media(max-width:600px){.akinator-role{grid-template-columns:1fr}.aki-actions{flex-direction:column}}
+/* DARK ARCADE THEME — colourful accents, dark surfaces */
+:root{--red:#ff4d5e;--panel:#141b2e;--muted:#aab4cc;--ink:#eef3ff;--yellow:#ffd43b;--blue:#42a5ff;--green:#38d996;--purple:#9b7bff}
+body{background:radial-gradient(circle at 8% 4%,#142c50 0,transparent 28%),radial-gradient(circle at 92% 10%,#30204c 0,transparent 27%),linear-gradient(135deg,#080d19,#0d1425 55%,#101326);color:#f4f7ff}
+header{background:#0b1120eF;border-bottom:1px solid #26324c;box-shadow:0 8px 28px #0007}
+.logo{color:#fff}.logo span{color:var(--yellow)}.header-tag{color:#b9c8e8}
+.hero h1{color:#f6f8ff}.hero h1 span{background:linear-gradient(90deg,#ffd43b,#42a5ff,#38d996,#ff5868);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#aab6d0}
+.action-card,.form-card,.panel{background:linear-gradient(145deg,#17223a,#111a2d);color:#f4f7ff;border:1px solid #2a3a59;box-shadow:0 14px 35px #0005}
+.action-card{position:relative;overflow:hidden}.action-card:after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--card-accent,#42a5ff)}.action-card:nth-child(1){--card-accent:#ffd43b}.action-card:nth-child(2){--card-accent:#38d996}.action-card:nth-child(3){--card-accent:#42a5ff}.action-card:hover{border-color:#6b8fca;box-shadow:0 16px 38px #0008}
+.action-card .symbol{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:17px;background:#243553;font-size:32px}.action-card:nth-child(1) .symbol{background:#493c18}.action-card:nth-child(2) .symbol{background:#174a3b}.action-card:nth-child(3) .symbol{background:#173e62}
+.action-card p,.form-card>p,.field label,.muted{color:#aab6d0}
+.primary{background:linear-gradient(110deg,#277de8,#3d9cff);color:#fff;box-shadow:0 7px 18px #247ce844}.primary:hover{filter:brightness(1.12)}
+.secondary{background:#263550;color:#eaf2ff;border:1px solid #3a4e70}.secondary:hover{background:#314566}
+.danger{background:#48212c;color:#ff8791;border:1px solid #713541}
+.back{color:#9eb8e4}.back:hover{color:#fff}
+.field input,.field select,.chat-input input,.aki-input{background:#0b1324;color:#f4f7ff;border:1px solid #344565}.field input:focus,.field select:focus{border-color:var(--blue)}
+.room-code{background:#453817;border:1px solid #80651c;color:#ffe17a}
+.layout .panel h3{color:#e5edff}.player{border-color:#293957}.host-label{color:#ffe17a;border-color:#7b641e;background:#392f17}
+.game-option{background:#101a2d;border:1px solid #2c3c5b;color:#f3f6ff}.game-option:hover{border-color:#42a5ff}.game-option.selected{border:2px solid #42a5ff;background:#172e4b}.game-option small{color:#9eacc7}
+.chat-box{background:#0a1221;border:1px solid #2a3a58}.chat-message strong{color:#42a5ff}.chat-message.system,.chat-message.system strong{color:#ffd43b}
+.notice{background:#3a3017;border:1px solid #80651c;color:#ffe17a}
+.game-status{color:#d9e5ff}.cell{background:#17243a;border:2px solid #34496d;color:#ffd43b}.cell.x{color:#ff5868}.cell.o{color:#42a5ff}
+.connect-board{background:#174b85;border-color:#42a5ff}.connect-disc{background:#0b1425;border-color:#42648f}.connect-disc.red{background:#ff4d5e;border-color:#ff9aa4}.connect-disc.yellow{background:#ffd43b;border-color:#fff0a3}
+footer{color:#7f91b2;border-top:1px solid #1d2a43}
+.akinator-card{background:linear-gradient(145deg,#182641,#121b30);border:1px solid #3c4f78;border-radius:18px;padding:22px;box-shadow:0 12px 28px #0005}
+.akinator-role{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.akinator-role .field{margin:0}.akinator-role select{width:100%;padding:12px;border-radius:10px;border:1px solid #344565;background:#0b1324;color:#f4f7ff}
+.aki-input{width:100%;padding:14px;border-radius:11px;border:2px solid #344565;margin:10px 0}.aki-actions{display:flex;gap:9px;flex-wrap:wrap}.aki-actions button{flex:1;min-width:120px}.aki-answer{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.aki-answer button{flex:1;min-width:85px}
+.aki-history{max-height:220px;overflow:auto;background:#0c1629;border:1px solid #293957;border-radius:12px;padding:12px;margin:15px 0}.aki-history-item{padding:10px;border-bottom:1px solid #263652;font-size:13px}.aki-history-item:last-child{border:0}.aki-pill{display:inline-block;border-radius:99px;padding:6px 11px;background:#253b60;color:#8bc7ff;font-size:11px;font-weight:800;margin-bottom:10px}.aki-secret{background:#3b3018;border:1px dashed #b28b2a;padding:12px;border-radius:10px;color:#ffe17a;font-size:13px}
+/* Bingo board */
+.bingo-wrap{max-width:560px;margin:18px auto}.bingo-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}.bingo-cell{aspect-ratio:1;border:1px solid #3a5278;border-radius:10px;background:#172640;color:#f4f7ff;font-weight:900;font-size:clamp(13px,3vw,20px)}.bingo-cell.marked{background:linear-gradient(145deg,#1d9b70,#38d996);border-color:#72f0bc;color:#062b20;box-shadow:0 0 15px #38d99644}.bingo-cell.free{background:#453817;border-color:#a98a2e;color:#ffe17a}.bingo-head{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.bingo-head span{text-align:center;padding:9px 0;border-radius:8px;background:#1c3c63;color:#8bc7ff;font-weight:1000;font-size:18px}.bingo-number{font-size:34px;font-weight:1000;color:#ffd43b;text-align:center;padding:15px;background:#302817;border:1px solid #80651c;border-radius:12px}.bingo-player{padding:10px;border:1px solid #2c3e5c;border-radius:10px;margin:8px 0;background:#101a2d}.bingo-player strong{color:#8bc7ff}
+.about-card{max-width:760px;margin:22px auto;padding:30px;background:linear-gradient(145deg,#17243d,#10182a);border:1px solid #314766;border-radius:18px;box-shadow:0 14px 35px #0005}.about-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#ffd43b,#ff8a3d);color:#201708;margin-bottom:18px}.about-card h2{font-size:28px;margin-bottom:12px}.about-card p{color:#afbdd7;line-height:1.7;margin:10px 0}.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.about-tags span{padding:7px 11px;border-radius:30px;background:#1e3554;color:#9dd0ff;font-size:12px;font-weight:800}
+@media(max-width:600px){.akinator-role{grid-template-columns:1fr}.aki-actions{flex-direction:column}.bingo-grid,.bingo-head{gap:4px}.bingo-cell{border-radius:6px}}
 
 </style>
 </head>
@@ -234,16 +227,17 @@ footer{color:#797394}
             <p>Explore all available games</p>
         </div>
         <div class="action-card" onclick="showPage('create')">
-            <div class="symbol">＋</div>
+            <div class="symbol">🟢</div>
             <h3>CREATE ROOM</h3>
             <p>Start a new private room</p>
         </div>
         <div class="action-card" onclick="showPage('join')">
-            <div class="symbol">⇥</div>
+            <div class="symbol">🔵</div>
             <h3>JOIN ROOM</h3>
             <p>Enter your friend's room code</p>
         </div>
     </div>
+    <div style="text-align:center;margin:10px 0 25px"><button class="secondary" onclick="showPage('about')">👨‍💻 ABOUT THE DEVELOPER</button></div>
 </section>
 
 <!-- GAMES OVERVIEW -->
@@ -383,6 +377,7 @@ footer{color:#797394}
             <div class="game-status" id="gameStatus">Waiting for players...</div>
             <div class="board" id="ticTacToeBoard"></div>
             <div class="connect-board" id="connectFourBoard" style="display:none"></div>
+            <div id="bingoPanel" class="bingo-wrap" style="display:none"></div>
             <div id="akinatorPanel" style="display:none;text-align:left"></div>
             <div class="game-actions" id="standardGameActions">
                 <button class="secondary" onclick="rematch()">REMATCH</button>
@@ -404,7 +399,19 @@ footer{color:#797394}
     </div>
 </section>
 
-<footer>PLAYTOGETHER © 2026</footer>
+<!-- ABOUT DEVELOPER -->
+<section id="aboutScreen" class="screen">
+    <button class="back" onclick="showPage('home')">← BACK</button>
+    <div class="about-card">
+        <div class="about-mark">👨‍💻</div>
+        <h2>ABOUT THE DEVELOPER</h2>
+        <p><strong style="color:#ffd43b">Dhruv Gupta</strong> is an independent game and web developer who enjoys building interactive games and digital experiences.</p>
+        <p>PlayTogether is made to bring friends into one place, create private rooms and enjoy simple multiplayer games together. The project is being improved with new games, better features and a more fun interface.</p>
+        <div class="about-tags"><span>GAME DEVELOPMENT</span><span>WEB DEVELOPMENT</span><span>MULTIPLAYER GAMES</span><span>INDIE PROJECT</span></div>
+    </div>
+</section>
+
+<footer>PLAYTOGETHER © 2026 • MADE FOR FRIENDS</footer>
 
 <script>
 // SUPABASE CONNECTION
@@ -424,7 +431,7 @@ const games = [
     {id:"rps",name:"Rock Paper Scissors",players:"2 Players"},
     {id:"quiz_battle",name:"Quiz Battle",players:"2–4 Players"},
     {id:"guess_who",name:"Guess Who?",players:"2 Players"},
-    {id:"bingo",name:"Bingo",players:"2–4 Players"},
+    {id:"bingo",name:"Bingo",players:"2–4 Players",ready:true},
     {id:"connect_four",name:"Connect Four",players:"2 Players",ready:true},
     {id:"akinator",name:"Akinator: Name Guess",players:"2 Players",ready:true},
     {id:"memory_match",name:"Memory Match",players:"2 Players"},
@@ -464,19 +471,21 @@ function renderGameLists(){
     allList.innerHTML = "";
     roomList.innerHTML = "";
 
+    const gameIcons={tic_tac_toe:"❎",ludo:"🎲",chess:"♟️",rps:"✊",quiz_battle:"🧠",guess_who:"🕵️",bingo:"🟡",connect_four:"🔴",akinator:"💡",memory_match:"🧩",guess_word:"🔤",dots_boxes:"🔷",car_race:"🏎️"};
     games.forEach(game=>{
         const status = game.ready ? "AVAILABLE" : "COMING SOON";
+        const icon=gameIcons[game.id]||"🎮";
 
         allList.innerHTML += `
             <button class="game-option" ${!game.ready?"disabled":""}>
-                ${escapeHTML(game.name)}
+                ${icon} &nbsp; ${escapeHTML(game.name)}
                 <small>${game.players} • ${status}</small>
             </button>`;
 
         roomList.innerHTML += `
             <button class="game-option" id="option-${game.id}"
                 onclick="selectGame('${game.id}')">
-                ${escapeHTML(game.name)}
+                ${icon} &nbsp; ${escapeHTML(game.name)}
                 <small>${game.players} • ${status}</small>
             </button>`;
     });
@@ -494,6 +503,9 @@ function initialGameState(gameId="tic_tac_toe"){
     }
     if(gameId === "akinator"){
         return {stage:"setup",writer:"",asker:"",pending:null,history:[],winner:null,questionCount:0,lastGuessId:null,lastGuessResult:""};
+    }
+    if(gameId === "bingo"){
+        return {drawn:[],boards:{},marked:{},winner:null,lastNumber:null};
     }
     return {
         board:["","","","","","","","",""],
@@ -791,7 +803,7 @@ async function startGame(){
         return;
     }
 
-    if(!["tic_tac_toe","connect_four","akinator"].includes(currentRoom.game_name)){
+    if(!["tic_tac_toe","connect_four","akinator","bingo"].includes(currentRoom.game_name)){
         alert("This game is coming soon.");
         return;
     }
@@ -802,6 +814,10 @@ async function startGame(){
     }
 
     let startState = initialGameState(currentRoom.game_name);
+    if(currentRoom.game_name === "bingo"){
+        const bingoPlayers=players.map(p=>p.username);
+        startState=makeBingoStartState(bingoPlayers);
+    }
     if(currentRoom.game_name === "akinator"){
         const writer = document.getElementById("akiWriter").value;
         const asker = document.getElementById("akiAsker").value;
@@ -842,12 +858,18 @@ function renderGame(){
     document.getElementById("gameRoomCode").textContent = currentRoom.room_code;
 
     const aki = currentRoom.game_name === "akinator";
+    const bingo = currentRoom.game_name === "bingo";
     document.getElementById("akinatorPanel").style.display = aki ? "block" : "none";
+    document.getElementById("bingoPanel").style.display = bingo ? "block" : "none";
     document.getElementById("standardGameActions").style.display = aki ? "none" : "flex";
     if(aki){
         document.getElementById("ticTacToeBoard").style.display = "none";
         document.getElementById("connectFourBoard").style.display = "none";
         renderAkinator();
+    }else if(bingo){
+        document.getElementById("ticTacToeBoard").style.display = "none";
+        document.getElementById("connectFourBoard").style.display = "none";
+        renderBingo();
     }else if(currentRoom.game_name === "tic_tac_toe"){
         document.getElementById("ticTacToeBoard").style.display = "grid";
         document.getElementById("connectFourBoard").style.display = "none";
@@ -1079,6 +1101,76 @@ async function makeConnectMove(col){
     renderGame();
 }
 
+// BINGO — shared number draw with an individual 5x5 card for each player.
+function makeBingoStartState(names){
+    const boards={};const marked={};
+    names.forEach(name=>{
+        const cols=[];
+        for(let col=0;col<5;col++){
+            const min=col*15+1;const nums=[];
+            while(nums.length<5){const n=min+Math.floor(Math.random()*15);if(!nums.includes(n))nums.push(n);}
+            cols.push(nums);
+        }
+        const board=Array.from({length:5},(_,row)=>cols.map((col,c)=>row===2&&c===2?"FREE":col[row]));
+        boards[name]=board;marked[name]=[[2,2]];
+    });
+    return {drawn:[],boards,marked,winner:null,lastNumber:null};
+}
+function bingoLineCount(board,marks){
+    const has=(r,c)=>marks.some(([mr,mc])=>mr===r&&mc===c)||board[r][c]==="FREE";
+    let count=0;
+    for(let r=0;r<5;r++)if([0,1,2,3,4].every(c=>has(r,c)))count++;
+    for(let c=0;c<5;c++)if([0,1,2,3,4].every(r=>has(r,c)))count++;
+    if([0,1,2,3,4].every(i=>has(i,i)))count++;
+    if([0,1,2,3,4].every(i=>has(i,4-i)))count++;
+    return count;
+}
+function renderBingo(){
+    const state=currentRoom.game_state||initialGameState("bingo");
+    const panel=document.getElementById("bingoPanel");
+    const board=state.boards?.[currentPlayer];
+    if(!board){panel.innerHTML='<div class="notice">Your Bingo card was not found. Ask the host to restart the game.</div>';return;}
+    const marks=state.marked?.[currentPlayer]||[];
+    const cells=board.flatMap((row,r)=>row.map((value,c)=>{
+        const marked=marks.some(([mr,mc])=>mr===r&&mc===c)||value==="FREE";
+        return `<button class="bingo-cell ${marked?"marked":""} ${value==="FREE"?"free":""}" ${value==="FREE"||!(state.drawn||[]).includes(value)?"disabled":""} onclick="markBingoCell(${r},${c})">${value}</button>`;
+    })).join("");
+    const lineCount=bingoLineCount(board,marks);
+    const recent=(state.drawn||[]).slice(-8).reverse().map(n=>`<span class="aki-pill" style="margin:3px">${n}</span>`).join("");
+    const isWinner=state.winner===currentPlayer;
+    const roster=players.map(p=>`<div class="bingo-player"><strong>${escapeHTML(p.username)}</strong> <span style="float:right;color:#38d996">${bingoLineCount(state.boards[p.username]||board,state.marked?.[p.username]||[])} lines</span></div>`).join("");
+    panel.innerHTML=`<div class="bingo-number">${state.lastNumber?((state.lastNumber<=15?"B":state.lastNumber<=30?"I":state.lastNumber<=45?"N":state.lastNumber<=60?"G":"O")+state.lastNumber):"BINGO"}</div><p class="muted small" style="text-align:center;margin:8px">${state.winner?escapeHTML(state.winner)+" WINS!":`Your completed lines: ${lineCount}/1`}</p><div class="bingo-head"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div><div class="bingo-grid">${cells}</div><div style="text-align:center;margin:12px 0"><button class="primary" onclick="drawBingoNumber()" ${state.winner?"disabled":""}>🎱 DRAW NUMBER</button></div><p class="muted small">Recent numbers: ${recent||"None yet"}</p><div class="panel" style="margin-top:15px;padding:14px"><h3>PLAYER SCORES</h3>${roster}</div>${state.winner?`<p class="notice">🏆 ${escapeHTML(state.winner)} completed a full line and won!</p>`:"<p class=\"muted small\">Tap a number on your card only after it has been drawn. First player to complete a full row, column or diagonal wins.</p>"}${currentPlayer===currentRoom.host_name?'<button class="secondary full" style="margin-top:10px" onclick="restartBingo()">NEW ROUND</button>':""}`;
+    document.getElementById("gameStatus").textContent=state.winner?state.winner+" WINS BINGO!":"BINGO • COMPLETE A LINE";
+    document.getElementById("symbolInfo").textContent="Your own card is shown here. Number draws are shared with everyone.";
+}
+async function saveBingoState(next){
+    const {data,error}=await supabaseClient.from("rooms").update({game_state:next}).eq("id",currentRoom.id).select().single();
+    if(error){console.error(error);alert("Bingo update failed. Try again.");return;}
+    currentRoom=data;renderGame();
+}
+async function drawBingoNumber(){
+    const state=currentRoom?.game_state;if(!state||state.winner)return;
+    if((state.drawn||[]).length>=75)return;
+    const remaining=Array.from({length:75},(_,i)=>i+1).filter(n=>!(state.drawn||[]).includes(n));
+    const number=remaining[Math.floor(Math.random()*remaining.length)];
+    await saveBingoState({...state,drawn:[...(state.drawn||[]),number],lastNumber:number});
+}
+async function markBingoCell(row,col){
+    const state=currentRoom?.game_state;if(!state||state.winner)return;
+    const board=state.boards?.[currentPlayer];const value=board?.[row]?.[col];
+    if(!value||value==="FREE"||!(state.drawn||[]).includes(value))return;
+    const marks=[...(state.marked?.[currentPlayer]||[])];
+    if(marks.some(([r,c])=>r===row&&c===col))return;
+    marks.push([row,col]);
+    const nextMarks={...(state.marked||{}),[currentPlayer]:marks};
+    const winner=bingoLineCount(board,marks)>=1?currentPlayer:null;
+    await saveBingoState({...state,marked:nextMarks,winner});
+}
+async function restartBingo(){
+    if(!currentRoom||currentPlayer!==currentRoom.host_name)return;
+    await saveBingoState(makeBingoStartState(players.map(p=>p.username)));
+}
+
 // AKINATOR: ONE PLAYER KEEPS A SECRET NAME, THE OTHER ASKS / GUESSES.
 function akiSecretKey(){return "pt_aki_secret_"+(currentRoom?.id || "none");}
 function getAkiSecret(){try{return localStorage.getItem(akiSecretKey()) || "";}catch(e){return "";}}
@@ -1174,12 +1266,12 @@ async function resetAkinatorRound(){
 async function rematch(){
     if(!currentRoom) return;
 
-    if(!["tic_tac_toe","connect_four"].includes(currentRoom.game_name)) return;
+    if(!["tic_tac_toe","connect_four","bingo"].includes(currentRoom.game_name)) return;
 
     const {data,error} = await supabaseClient
         .from("rooms")
         .update({
-            game_state:initialGameState(currentRoom.game_name),
+            game_state:currentRoom.game_name==="bingo"?makeBingoStartState(players.map(p=>p.username)):initialGameState(currentRoom.game_name),
             status:"playing"
         })
         .eq("id",currentRoom.id)
