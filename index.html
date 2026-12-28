@@ -203,6 +203,19 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
 .about-card{max-width:760px;margin:22px auto;padding:30px;background:linear-gradient(145deg,#17243d,#10182a);border:1px solid #314766;border-radius:18px;box-shadow:0 14px 35px #0005}.about-mark{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#ffd43b,#ff8a3d);color:#201708;margin-bottom:18px}.about-card h2{font-size:28px;margin-bottom:12px}.about-card p{color:#afbdd7;line-height:1.7;margin:10px 0}.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.about-tags span{padding:7px 11px;border-radius:30px;background:#1e3554;color:#9dd0ff;font-size:12px;font-weight:800}
 @media(max-width:600px){.akinator-role{grid-template-columns:1fr}.aki-actions{flex-direction:column}.bingo-grid,.bingo-head{gap:4px}.bingo-cell{border-radius:6px}}
 
+
+.extra-game{max-width:620px;margin:16px auto;padding:16px;border:1px solid #344968;border-radius:16px;background:#101c30}
+.extra-grid{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.extra-btn{border:1px solid #405a7d;background:#1b2b45;color:#f4f7ff;border-radius:12px;padding:13px 8px;font-weight:800;cursor:pointer}
+.extra-btn:disabled{opacity:.5;cursor:not-allowed}.extra-btn.good{background:#126b50;border-color:#35d99a}.extra-btn.bad{background:#8d303b;border-color:#ff7180}
+.extra-input{width:100%;padding:12px;border-radius:10px;border:1px solid #49617f;background:#0b1424;color:white;margin:8px 0}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:14px auto}
+.memory-card{aspect-ratio:1;border-radius:12px;border:1px solid #4b6790;background:#203657;color:white;font-size:clamp(20px,5vw,32px);font-weight:900}
+.memory-card.open{background:#244d76}.dots-grid{display:grid;grid-template-columns:repeat(7,minmax(24px,1fr));gap:3px;max-width:500px;margin:14px auto}
+.dot{height:16px;border-radius:50%;background:#ffd43b;align-self:center;justify-self:center;width:16px}
+.edge{min-height:30px;border:0;border-radius:5px;background:#293b55}.edge.on{background:#ffd43b}.edge.v{min-height:54px}.box-cell{display:flex;align-items:center;justify-content:center;background:#14243a;color:#fff;font-weight:900;border-radius:4px}
+@media(max-width:520px){.extra-grid{gap:6px}.extra-btn{padding:10px 4px;font-size:13px}.dots-grid{gap:2px}.dot{width:12px;height:12px}}
+
 </style>
 </head>
 
@@ -378,6 +391,7 @@ footer{color:#7f91b2;border-top:1px solid #1d2a43}
             <div class="board" id="ticTacToeBoard"></div>
             <div class="connect-board" id="connectFourBoard" style="display:none"></div>
             <div id="bingoPanel" class="bingo-wrap" style="display:none"></div>
+            <div id="extraGamePanel" style="display:none;text-align:left"></div>
             <div id="akinatorPanel" style="display:none;text-align:left"></div>
             <div class="game-actions" id="standardGameActions">
                 <button class="secondary" onclick="rematch()">REMATCH</button>
@@ -428,15 +442,15 @@ const games = [
     {id:"tic_tac_toe",name:"Tic Tac Toe",players:"2 Players",ready:true},
     {id:"ludo",name:"Ludo",players:"2–4 Players"},
     {id:"chess",name:"Chess",players:"2 Players"},
-    {id:"rps",name:"Rock Paper Scissors",players:"2 Players"},
-    {id:"quiz_battle",name:"Quiz Battle",players:"2–4 Players"},
+    {id:"rps",name:"Rock Paper Scissors",players:"2 Players",ready:true},
+    {id:"quiz_battle",name:"Quiz Battle",players:"2 Players",ready:true},
     {id:"guess_who",name:"Guess Who?",players:"2 Players"},
     {id:"bingo",name:"Bingo",players:"2–4 Players",ready:true},
     {id:"connect_four",name:"Connect Four",players:"2 Players",ready:true},
     {id:"akinator",name:"Akinator: Name Guess",players:"2 Players",ready:true},
-    {id:"memory_match",name:"Memory Match",players:"2 Players"},
-    {id:"guess_word",name:"Guess the Word",players:"2 Players"},
-    {id:"dots_boxes",name:"Dots and Boxes",players:"2 Players"},
+    {id:"memory_match",name:"Memory Match",players:"2 Players",ready:true},
+    {id:"guess_word",name:"Word Scramble",players:"2 Players",ready:true},
+    {id:"dots_boxes",name:"Dots and Boxes",players:"2 Players",ready:true},
     {id:"car_race",name:"Car Race",players:"2–4 Players"}
 ];
 
@@ -507,6 +521,11 @@ function initialGameState(gameId="tic_tac_toe"){
     if(gameId === "bingo"){
         return {drawn:[],boards:{},marked:{},winner:null,lastNumber:null};
     }
+    if(gameId === "rps") return {choices:{},round:1,scores:{},winner:null,result:"Choose Rock, Paper or Scissors."};
+    if(gameId === "memory_match") return {cards:[],opened:[],matched:[],turn:0,scores:{},winner:null};
+    if(gameId === "guess_word") return {word:"",scramble:"",winner:null,round:1,solved:false};
+    if(gameId === "quiz_battle") return {index:0,turn:0,scores:{},winner:null,questions:quizQuestions()};
+    if(gameId === "dots_boxes") return {edges:{},boxes:{},turn:0,scores:{},winner:null};
     return {
         board:["","","","","","","","",""],
         turn:"X",
@@ -803,7 +822,7 @@ async function startGame(){
         return;
     }
 
-    if(!["tic_tac_toe","connect_four","akinator","bingo"].includes(currentRoom.game_name)){
+    if(!["tic_tac_toe","connect_four","akinator","bingo","rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name)){
         alert("This game is coming soon.");
         return;
     }
@@ -812,12 +831,25 @@ async function startGame(){
         alert("At least 2 players are required.");
         return;
     }
+    if(["rps","memory_match","guess_word","quiz_battle","dots_boxes","tic_tac_toe","connect_four"].includes(currentRoom.game_name) && players.length !== 2){
+        alert("This game supports exactly 2 players. Please keep only 2 players in this room.");
+        return;
+    }
 
     let startState = initialGameState(currentRoom.game_name);
     if(currentRoom.game_name === "bingo"){
         const bingoPlayers=players.map(p=>p.username);
         startState=makeBingoStartState(bingoPlayers);
     }
+    if(currentRoom.game_name === "rps") startState={...startState,scores:Object.fromEntries(players.map(p=>[p.username,0]))};
+    if(currentRoom.game_name === "memory_match"){
+        const symbols=["🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊"];
+        const deck=[...symbols,...symbols].sort(()=>Math.random()-.5).map((symbol,id)=>({id,symbol}));
+        startState={...startState,cards:deck,scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))};
+    }
+    if(currentRoom.game_name === "guess_word") startState=makeScrambleState(1);
+    if(currentRoom.game_name === "quiz_battle") startState={...startState,questions:quizQuestions(),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))};
+    if(currentRoom.game_name === "dots_boxes") startState={...startState,scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))};
     if(currentRoom.game_name === "akinator"){
         const writer = document.getElementById("akiWriter").value;
         const asker = document.getElementById("akiAsker").value;
@@ -861,6 +893,8 @@ function renderGame(){
     const bingo = currentRoom.game_name === "bingo";
     document.getElementById("akinatorPanel").style.display = aki ? "block" : "none";
     document.getElementById("bingoPanel").style.display = bingo ? "block" : "none";
+    const extra = ["rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name);
+    document.getElementById("extraGamePanel").style.display = extra ? "block" : "none";
     document.getElementById("standardGameActions").style.display = aki ? "none" : "flex";
     if(aki){
         document.getElementById("ticTacToeBoard").style.display = "none";
@@ -870,6 +904,10 @@ function renderGame(){
         document.getElementById("ticTacToeBoard").style.display = "none";
         document.getElementById("connectFourBoard").style.display = "none";
         renderBingo();
+    }else if(extra){
+        document.getElementById("ticTacToeBoard").style.display = "none";
+        document.getElementById("connectFourBoard").style.display = "none";
+        renderExtraGame();
     }else if(currentRoom.game_name === "tic_tac_toe"){
         document.getElementById("ticTacToeBoard").style.display = "grid";
         document.getElementById("connectFourBoard").style.display = "none";
@@ -1101,6 +1139,54 @@ async function makeConnectMove(col){
     renderGame();
 }
 
+// EXTRA MULTIPLAYER GAMES
+function quizQuestions(){return [
+ {q:"Which planet is known as the Red Planet?",a:["Venus","Mars","Jupiter","Mercury"],c:1},
+ {q:"How many sides does a hexagon have?",a:["5","6","7","8"],c:1},
+ {q:"Which is the largest ocean?",a:["Atlantic","Indian","Pacific","Arctic"],c:2},
+ {q:"What is 12 × 8?",a:["86","92","96","108"],c:2},
+ {q:"Which animal is the fastest on land?",a:["Lion","Cheetah","Horse","Leopard"],c:1},
+ {q:"Which gas do plants absorb?",a:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],c:2},
+ {q:"How many colours are in a rainbow?",a:["5","6","7","8"],c:2},
+ {q:"Which is the smallest prime number?",a:["0","1","2","3"],c:2}
+];}
+const scrambleWords=["GARDEN","PLANET","ROCKET","PUZZLE","SCHOOL","FRIEND","ORANGE","CASTLE","POCKET","MONKEY","GUITAR","BRIDGE"];
+function makeScrambleState(round=1){const word=scrambleWords[Math.floor(Math.random()*scrambleWords.length)];let chars=word.split("");do{chars.sort(()=>Math.random()-.5)}while(chars.join("")===word);return {word,scramble:chars.join(""),winner:null,round,solved:false};}
+function extraPanel(){return document.getElementById("extraGamePanel");}
+function scoreLine(scores){return Object.entries(scores||{}).map(([n,v])=>`<span>${escapeHTML(n)}: <b>${v}</b></span>`).join(" &nbsp; | &nbsp; ");}
+function renderExtraGame(){
+ const id=currentRoom.game_name,state=currentRoom.game_state||initialGameState(id),panel=extraPanel();
+ if(id==="rps"){
+  const mine=state.choices?.[currentPlayer],other=players.find(p=>p.username!==currentPlayer)?.username,done=Object.keys(state.choices||{}).length>=2;
+  panel.innerHTML=`<div class="extra-game"><h3>✊ ROCK PAPER SCISSORS</h3><p class="muted small">Choose secretly. The result appears when both players have chosen.</p><div class="extra-grid">${["rock","paper","scissors"].map((v,i)=>`<button class="extra-btn" onclick="chooseRPS('${v}')" ${mine||state.winner?"disabled":""}>${["✊","✋","✌️"][i]}<br>${v.toUpperCase()}</button>`).join("")}</div><p>${mine?"Your choice is locked in.":"Make your choice."}</p><p class="notice">${escapeHTML(state.result||"")}</p><p class="muted small">${scoreLine(state.scores)}</p>${state.winner||done?`<button class="primary full" onclick="nextRPS()">NEXT ROUND</button>`:""}</div>`;
+ }else if(id==="memory_match"){
+  const cards=state.cards||[],opened=state.opened||[],matched=state.matched||[];
+  panel.innerHTML=`<div class="extra-game"><h3>🧠 MEMORY MATCH</h3><p class="muted small">Find matching pairs. Match = another turn.</p><div class="memory-grid">${cards.map((c,i)=>`<button class="memory-card ${opened.includes(i)||matched.includes(i)?"open":""}" onclick="flipMemory(${i})" ${opened.includes(i)||matched.includes(i)||state.winner?"disabled":""}>${opened.includes(i)||matched.includes(i)?c.symbol:"?"}</button>`).join("")}</div><p class="notice">Turn: ${escapeHTML(players[state.turn]?.username||"Player")}</p><p>${scoreLine(state.scores)}</p>${state.winner?`<h3>🏆 ${escapeHTML(state.winner)} WINS!</h3><button class="primary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
+ }else if(id==="guess_word"){
+  panel.innerHTML=`<div class="extra-game"><h3>🔤 WORD SCRAMBLE</h3><p class="muted small">First player to solve the scrambled word wins this round.</p><div class="bingo-number" style="letter-spacing:7px">${escapeHTML(state.scramble||"")}</div><input class="extra-input" id="scrambleGuess" maxlength="20" placeholder="Type your guess" ${state.winner?"disabled":""}><button class="primary full" onclick="submitScramble()" ${state.winner?"disabled":""}>SUBMIT GUESS</button><p class="notice">${state.winner?"🏆 "+escapeHTML(state.winner)+" solved it!":"Both players can guess. First correct answer wins."}</p>${state.winner?`<button class="secondary full" onclick="nextScramble()">NEXT WORD</button>`:""}<p class="muted small">Round ${state.round||1}</p></div>`;
+ }else if(id==="quiz_battle"){
+  const q=state.questions?.[state.index],turn=players[state.turn]?.username;
+  panel.innerHTML=`<div class="extra-game"><h3>❓ QUIZ BATTLE</h3><p class="muted small">Take turns answering. Correct answer earns 1 point.</p>${q?`<h3>${state.index+1}. ${escapeHTML(q.q)}</h3><div class="extra-grid">${q.a.map((a,i)=>`<button class="extra-btn" onclick="answerQuiz(${i})" ${turn!==currentPlayer||state.winner?"disabled":""}>${String.fromCharCode(65+i)}. ${escapeHTML(a)}</button>`).join("")}</div>`:""}<p class="notice">${state.winner?"🏆 "+escapeHTML(state.winner)+" wins!":`Turn: ${escapeHTML(turn||"")}`}</p><p>${scoreLine(state.scores)}</p>${state.winner?`<button class="primary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
+ }else if(id==="dots_boxes"){
+  const edges=state.edges||{},boxes=state.boxes||{},turn=players[state.turn]?.username;
+  let cells="";for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+   if(r%2===0&&c%2===0)cells+='<span class="dot"></span>';
+   else if(r%2===0) {const k=`h${r/2}_${(c-1)/2}`;cells+=`<button class="edge ${edges[k]?"on":""}" onclick="drawDotEdge('${k}')" ${edges[k]||state.winner?"disabled":""}></button>`;}
+   else if(c%2===0){const k=`v${(r-1)/2}_${c/2}`;cells+=`<button class="edge v ${edges[k]?"on":""}" onclick="drawDotEdge('${k}')" ${edges[k]||state.winner?"disabled":""}></button>`;}
+   else {const k=`${(r-1)/2}_${(c-1)/2}`;cells+=`<span class="box-cell">${escapeHTML(boxes[k]||"")}</span>`;}
+  }
+  panel.innerHTML=`<div class="extra-game"><h3>🔷 DOTS AND BOXES</h3><p class="muted small">Draw an edge. Complete a box to score and play again.</p><div class="dots-grid">${cells}</div><p class="notice">${state.winner?"🏆 "+escapeHTML(state.winner)+" wins!":"Turn: "+escapeHTML(turn||"")}</p><p>${scoreLine(state.scores)}</p>${state.winner?`<button class="primary full" onclick="rematch()">PLAY AGAIN</button>`:""}</div>`;
+ }
+}
+async function saveExtraState(state){const {data,error}=await supabaseClient.from("rooms").update({game_state:state}).eq("id",currentRoom.id).select().single();if(error){console.error(error);alert("Move save nahi hui. Dobara try karo.");return;}currentRoom=data;renderGame();}
+async function chooseRPS(choice){const s=currentRoom.game_state;if(s.choices?.[currentPlayer]||s.winner)return;const choices={...(s.choices||{}),[currentPlayer]:choice};let result="Waiting for the other player...",winner=null,scores={...(s.scores||{})};if(Object.keys(choices).length>=2){const names=Object.keys(choices),a=choices[names[0]],b=choices[names[1]];if(a===b)result="It's a draw!";else if((a==="rock"&&b==="scissors")||(a==="paper"&&b==="rock")||(a==="scissors"&&b==="paper")){winner=names[0];result=winner+" wins this round!";}else{winner=names[1];result=winner+" wins this round!";}if(winner)scores[winner]=(scores[winner]||0)+1;}await saveExtraState({...s,choices,winner,result,scores});}
+async function nextRPS(){const s=currentRoom.game_state;await saveExtraState({...initialGameState("rps"),round:(s.round||1)+1,scores:s.scores||{}});}
+async function flipMemory(i){const s=currentRoom.game_state;if(s.winner||s.opened?.length>=2||s.matched?.includes(i)||s.opened?.includes(i)||players[s.turn]?.username!==currentPlayer)return;let opened=[...(s.opened||[]),i],matched=[...(s.matched||[])],scores={...(s.scores||{})},turn=s.turn;if(opened.length===2){if(s.cards[opened[0]].symbol===s.cards[opened[1]].symbol){matched.push(...opened);scores[currentPlayer]=(scores[currentPlayer]||0)+1;opened=[];}else turn=1-turn;}const winner=matched.length===s.cards.length?Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]:null;await saveExtraState({...s,opened,matched,scores,turn,winner});if(opened.length===2)setTimeout(async()=>{if(!currentRoom||currentRoom.game_name!=="memory_match")return;const latest=currentRoom.game_state;if(latest.opened?.length===2)await saveExtraState({...latest,opened:[]});},1100);}
+async function submitScramble(){const s=currentRoom.game_state,el=document.getElementById("scrambleGuess"),guess=(el?.value||"").trim().toUpperCase();if(!guess||s.winner)return;if(guess===s.word)await saveExtraState({...s,winner:currentPlayer,solved:true});else{el.value="";alert("Not correct. Try again!");}}
+async function nextScramble(){const s=currentRoom.game_state;await saveExtraState(makeScrambleState((s.round||1)+1));}
+async function answerQuiz(index){const s=currentRoom.game_state,q=s.questions?.[s.index];if(!q||s.winner||players[s.turn]?.username!==currentPlayer)return;const scores={...(s.scores||{})};if(index===q.c)scores[currentPlayer]=(scores[currentPlayer]||0)+1;const next=s.index+1,done=next>=s.questions.length,winner=done?Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]:null;await saveExtraState({...s,index:next,turn:1-s.turn,scores,winner});}
+async function drawDotEdge(key){const s=currentRoom.game_state;if(s.winner||s.edges?.[key]||players[s.turn]?.username!==currentPlayer)return;const edges={...(s.edges||{}),[key]:currentPlayer},boxes={...(s.boxes||{})},scores={...(s.scores||{})};let gained=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const id=`${r}_${c}`;if(boxes[id])continue;const around=[`h${r}_${c}`,`h${r+1}_${c}`,`v${r}_${c}`,`v${r}_${c+1}`];if(around.every(k=>edges[k])){boxes[id]=currentPlayer;gained++;}}scores[currentPlayer]=(scores[currentPlayer]||0)+gained;const complete=Object.keys(boxes).length===9,winner=complete?Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0]:null;const nextTurn=gained?s.turn:1-s.turn;await saveExtraState({...s,edges,boxes,scores,turn:nextTurn,winner});}
+
 // BINGO — shared number draw with an individual 5x5 card for each player.
 function makeBingoStartState(names){
     const boards={};const marked={};
@@ -1266,12 +1352,12 @@ async function resetAkinatorRound(){
 async function rematch(){
     if(!currentRoom) return;
 
-    if(!["tic_tac_toe","connect_four","bingo"].includes(currentRoom.game_name)) return;
+    if(!["tic_tac_toe","connect_four","bingo","rps","memory_match","guess_word","quiz_battle","dots_boxes"].includes(currentRoom.game_name)) return;
 
     const {data,error} = await supabaseClient
         .from("rooms")
         .update({
-            game_state:currentRoom.game_name==="bingo"?makeBingoStartState(players.map(p=>p.username)):initialGameState(currentRoom.game_name),
+            game_state:currentRoom.game_name==="bingo"?makeBingoStartState(players.map(p=>p.username)):currentRoom.game_name==="memory_match"?{...initialGameState("memory_match"),cards:["🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊","🍋","🚀","🐼","⚽","🎧","🍕","🌈","🦊"].sort(()=>Math.random()-.5).map((symbol,id)=>({id,symbol})),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:currentRoom.game_name==="guess_word"?makeScrambleState(1):currentRoom.game_name==="quiz_battle"?{...initialGameState("quiz_battle"),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:currentRoom.game_name==="dots_boxes"?{...initialGameState("dots_boxes"),scores:Object.fromEntries(players.slice(0,2).map(p=>[p.username,0]))}:initialGameState(currentRoom.game_name),
             status:"playing"
         })
         .eq("id",currentRoom.id)
